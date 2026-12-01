@@ -69,11 +69,13 @@ body.with-gallery { overflow-y: auto; }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* the voice conversation caption: what you said and what the mascot answered, at the top, without covering the face */
+/* the voice conversation caption: what you said and what the mascot answered, at the top, without covering the face.
+   The letters follow the window (a small one gets small letters), and a long sentence shows its last lines only */
 .caption {
   position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%);
-  max-width: min(92vw, 900px); margin: 0; padding: 6px 14px; border-radius: 8px;
-  background: rgba(0, 0, 0, .62); color: var(--mascot-ink); font-size: 21px; line-height: 1.1; letter-spacing: .03em;
+  max-width: min(92vw, 900px); max-height: 26vh; overflow: hidden; display: flex; flex-direction: column;
+  justify-content: flex-end; margin: 0; padding: 6px 14px; border-radius: 8px;
+  background: rgba(0, 0, 0, .62); color: var(--mascot-ink); font-size: clamp(11px, 3.4vmin, 21px); line-height: 1.15; letter-spacing: .03em;
   text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s ease;
 }
 .caption.visible { opacity: 1; }
