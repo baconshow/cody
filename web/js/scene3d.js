@@ -4,7 +4,8 @@
 // only what draws it changes. When a scene puts something beside the mascot that would not fit (the monitor), the
 // camera slides sideways to keep both in the picture, and pulls back only if it must (scenes.js frameFor).
 //
-//   createScene3d(canvas) → { measure(width, height, dpr), draw(q), eyeCenter() → { x, y } in CSS px }
+//   createScene3d(canvas, { bare }) → { measure(width, height, dpr), draw(q), eyeCenter() → { x, y } in CSS px }
+//     bare     only the figure and its shadow, over nothing: the canvas is see-through (the landing page)
 //     measure  width and height in CSS px; returns the framing mode. Wide screen (phone in landscape): the face
 //              big, peeking up from the bottom edge, like Bluey ('peek'); otherwise the whole figure, with room
 //              above for the letters and the thought bubble ('full')
@@ -50,7 +51,7 @@ function lights(scene) {
 }
 
 // the table: a dark disc that fades into black at the edges, with the figure's shadow on top
-function table(scene) {
+function table(scene, bare) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 256;
   const ctx = canvas.getContext('2d');
@@ -68,13 +69,13 @@ function table(scene) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.002;
   shadow.receiveShadow = true;
-  scene.add(disc, shadow);
+  scene.add(...(bare ? [shadow] : [disc, shadow]));
 }
 
-function createRenderer(canvas) {
+function createRenderer(canvas, bare) {
   // stencil: a skin's carved mouth is a hole marked there (forms3d.js carveMouth)
-  const r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' });
-  r.setClearColor(0x000000, 1);
+  const r = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, alpha: bare, powerPreference: 'high-performance' });
+  r.setClearColor(0x000000, bare ? 0 : 1);
   r.outputColorSpace = THREE.SRGBColorSpace;
   r.toneMapping = THREE.NeutralToneMapping;                // ACES pulls the orange toward peach
   r.toneMappingExposure = 0.95;
@@ -103,14 +104,14 @@ function placeCamera(camera, view, look) {
   camera.lookAt(look.x, view.f.targetY, 0);
 }
 
-export function createScene3d(canvas) {
-  const renderer = createRenderer(canvas);
+export function createScene3d(canvas, { bare = false } = {}) {
+  const renderer = createRenderer(canvas, bare);
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.35;
   lights(scene);
-  table(scene);
+  table(scene, bare);
   const mascot = createMascot(THREE, RoundedBoxGeometry);
   const decorations = createDecorations(THREE, RoundedBoxGeometry, HEAD_TOP);
   scene.add(mascot.root);

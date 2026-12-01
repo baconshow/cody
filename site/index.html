@@ -11,6 +11,9 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.png">
+  <script type="importmap">
+  { "imports": { "three": "./app/vendor/three/build/three.module.js", "three/": "./app/vendor/three/" } }
+  </script>
   <style>
     @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin.woff2") format("woff2"); font-display: swap;
       unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -185,12 +188,15 @@
     footer a:hover { color: var(--ink); }
 
     /* the Cody that lives in the corner, and the stage it opens: voice first, like the app */
-    .buddy { position: fixed; right: 24px; bottom: 16px; z-index: 12; width: 136px; padding: 0; border: 0; background: none; cursor: pointer;
+    .buddy { position: fixed; right: 8px; bottom: 0; z-index: 12; width: 248px; padding: 0; border: 0; background: none; cursor: pointer;
       color: var(--ink-2); font: inherit; font-size: 12px; line-height: 16px; text-align: center;
       transition: transform 700ms var(--ease); filter: drop-shadow(0 8px 16px var(--shadow)); }
     .buddy:hover { transform: translateY(-4px) scale(1.04); }
     .buddy:active { transform: scale(0.98); }
     .cody-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .cody-3d { display: block; width: 100%; aspect-ratio: 1; }
+    .stage .cody-3d { aspect-ratio: 4 / 3; }
+    .has-3d .cody-svg { display: none; }
     .cody-svg .head { transform-box: fill-box; transform-origin: 50% 80%; transition: transform 300ms var(--ease); }
     .cody-svg .face { transition: transform 200ms var(--ease); }
     .cody-svg .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5.2s infinite; }
@@ -206,7 +212,7 @@
     .stage { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
       padding: 96px 24px 96px; background: #0b0a09; color: #f4efe4; opacity: 0; pointer-events: none; transition: opacity 500ms var(--ease); }
     .stage.open { opacity: 1; pointer-events: auto; }
-    .stage .big { width: min(560px, 72vw, 60vh); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6)); }
+    .stage .big { width: min(720px, 86vw, 76vh); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6)); }
     .stage .close { position: absolute; top: 24px; right: 24px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
       color: #f4efe4; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: background-color 500ms var(--ease); }
     .stage .close:hover { background: #2c2a28; }
@@ -220,7 +226,7 @@
     .stage form { display: flex; gap: 8px; width: min(480px, 100%); }
     .stage input { flex: 1; min-width: 0; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #1b1a18; color: #f4efe4; font: inherit; font-size: 16px; line-height: 24px; }
     .stage .note { position: absolute; bottom: 16px; left: 24px; right: 24px; margin: 0; font-size: 12px; line-height: 16px; color: #6b6257; text-align: center; }
-    @media (max-width: 520px) { .buddy { right: 12px; bottom: 12px; width: 104px; } .stage .said { font-size: 20px; line-height: 28px; } }
+    @media (max-width: 520px) { .buddy { right: 0; bottom: 0; width: 160px; } .stage .said { font-size: 20px; line-height: 28px; } }
     #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
     .rise { opacity: 0; transform: translateY(64px); filter: blur(12px);
       transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease); }
@@ -514,6 +520,7 @@
       function mood(name, text) {
         ['listening', 'thinking', 'speaking'].forEach(function (m) { stage.classList.toggle(m, m === name); buddy.classList.toggle(m, m === name); });
         status.textContent = text;
+        document.dispatchEvent(new CustomEvent('cody-mood', { detail: name }));
       }
       function rest() { mood('', Recognizer ? 'Tap Cody and talk' : 'Type to Cody'); }
       function listen() {
@@ -566,11 +573,13 @@
         if (on) {
           stage.hidden = false; form.hidden = Boolean(Recognizer);
           requestAnimationFrame(function () { stage.classList.add('open'); });
+          document.dispatchEvent(new CustomEvent('cody-stage', { detail: true }));
           if (!said.textContent) said.textContent = 'Hi, I am Cody. Ask me what I can do with your Claude Code.';
           rest(); listen();                                  // the tap that opened it lets the microphone start
           (Recognizer ? big : input).focus();
         } else {
           stage.classList.remove('open');
+          document.dispatchEvent(new CustomEvent('cody-stage', { detail: false }));
           if (hearing) { try { hearing.abort(); } catch (error) { /* already stopped */ } }
           if (window.speechSynthesis) window.speechSynthesis.cancel();
           setTimeout(function () { if (!open) stage.hidden = true; }, 500);
@@ -678,6 +687,65 @@
     window.addEventListener('resize', ask, { passive: true });
     light();
   })();
+</script>
+<script type="module">
+  // the real Cody: the same 3D figure and the same animator as the app, over nothing. The drawing stays until it is
+  // ready, and for good where WebGL is missing.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOOD = { listening: 'listening', thinking: 'thinking', speaking: 'talking' };
+  const hosts = { corner: document.getElementById('buddy'), stage: document.getElementById('stage-cody') };
+  const faces = {};
+  let staged = false, mood = '', frame = 0;
+
+  async function face(name, modules) {
+    const host = hosts[name];
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cody-3d';
+    host.appendChild(canvas);
+    const scene = modules.createScene3d(canvas, { bare: true });
+    const animator = modules.createAnimator({ quiet: still, mood: 'happy' });
+    faces[name] = { host, canvas, scene, animator, width: 0, height: 0 };
+    host.classList.add('has-3d');
+  }
+
+  function draw(time) {
+    frame = 0;
+    const f = faces[staged ? 'stage' : 'corner'];
+    if (f && !document.hidden) {
+      const box = f.canvas.getBoundingClientRect();
+      if (box.width > 1) {
+        if (box.width !== f.width || box.height !== f.height) {
+          f.scene.measure(box.width, box.height, window.devicePixelRatio || 1);
+          f.width = box.width; f.height = box.height;
+        }
+        f.animator.setMood(MOOD[mood] || (staged ? 'happy' : 'listening'));
+        f.scene.draw(f.animator.step(time / 1000));
+      }
+    }
+    if (!document.hidden) frame = requestAnimationFrame(draw);
+  }
+  const run = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(draw); };
+
+  window.addEventListener('pointermove', (e) => {
+    const f = faces[staged ? 'stage' : 'corner'];
+    if (!f) return;
+    const box = f.canvas.getBoundingClientRect();
+    const reach = Math.max(window.innerWidth, window.innerHeight) / 2;
+    f.animator.lookAt((e.clientX - (box.left + box.width / 2)) / reach, (e.clientY - (box.top + box.height * 0.45)) / reach, performance.now() / 1000);
+  }, { passive: true });
+  document.addEventListener('cody-mood', (e) => { mood = e.detail; });
+  document.addEventListener('visibilitychange', run);
+
+  try {
+    const [{ createScene3d }, { createAnimator }] = await Promise.all([import('./app/js/scene3d.js'), import('./app/js/animator.js')]);
+    const modules = { createScene3d, createAnimator };
+    await face('corner', modules);
+    document.addEventListener('cody-stage', async (e) => {
+      staged = e.detail;
+      if (staged && !faces.stage) { try { await face('stage', modules); } catch (error) { /* the drawing stays */ } }
+    });
+    run();
+  } catch (error) { /* no WebGL, or the files did not load: the drawing stays */ }
 </script>
 </body>
 </html>

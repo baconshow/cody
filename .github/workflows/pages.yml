@@ -5,7 +5,7 @@ name: Landing page
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/media/**, web/fonts/**, web/icon-192.png]
+    paths: [site/**, docs/media/**, web/fonts/**, web/icon-192.png, web/js/**, web/vendor/**]
   workflow_dispatch:
 
 permissions:
@@ -31,6 +31,8 @@ jobs:
           cp docs/media/*.gif docs/media/home/*.jpg docs/media/play/feature-graphic.png site/media/
           cp web/fonts/*.woff2 site/fonts/
           cp web/icon-192.png site/icon.png
+          mkdir -p site/app
+          cp -r web/js web/vendor site/app/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
