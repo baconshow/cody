@@ -20,6 +20,13 @@ class PrintCommandTest(unittest.TestCase):
                      "print the invoice", "o que faz o print no python", "imprime isso", "printer"):
             self.assertFalse(voice.is_print_command(text), text)
 
+    def test_the_word_anywhere_in_a_sentence_is_enough(self):
+        for text in ("can you take a screenshot of this screen for me please", "ei, tira um print dessa tela aqui pra mim",
+                     "I need a screenshot right now of the whole monitor"):
+            self.assertTrue(voice.is_print_command(text), text)
+        for text in ("take a screenshot and post it on Slack", "tira um print e envia para a sessão do site"):
+            self.assertFalse(voice.is_print_command(text), text)
+
     def test_saying_no_to_a_screenshot_is_not_asking_for_one(self):
         for text in ("don't take a screenshot", "do not take a screenshot", "never screenshot", "what is a screenshot",
                      "não tira print", "nao tira print", "nem tira print", "o que é print da tela"):

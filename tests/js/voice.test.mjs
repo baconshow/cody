@@ -597,3 +597,18 @@ test('the clip refuses a picture too big to send, and says when the voice sessio
   await voice.sendPicture(null);
   assert.equal(st.pictures.length, 0, 'no picture chosen: nothing happens');
 });
+
+test('"Hey Cody" wakes it, and after the greeting a near miss of the name counts too', () => {
+  assert.deepEqual(findCommand('hey Cody take a screenshot'), { woke: true, command: 'take a screenshot' });
+  assert.deepEqual(findCommand('Hey code, run the tests'), { woke: true, command: 'run the tests' });
+  assert.deepEqual(findCommand('okay cold'), { woke: true, command: '' });
+  assert.equal(findCommand('hey, the code is ready').woke, false, 'the name comes right after the greeting');
+  assert.equal(findCommand('cold outside today').woke, false, 'a near miss alone wakes nothing');
+  setLanguage('pt-BR', { save: false });
+  try {
+    assert.deepEqual(findCommand('ei Cody, tira um print'), { woke: true, command: 'tira um print' });
+    assert.deepEqual(findCommand('Hey code que horas são'), { woke: true, command: 'que horas são' });
+    assert.deepEqual(findCommand('e aí código, roda os testes'), { woke: true, command: 'roda os testes' });
+    assert.equal(findCommand('o código está pronto').woke, false);
+  } finally { setLanguage('en', { save: false }); }
+});

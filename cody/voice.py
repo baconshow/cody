@@ -26,13 +26,17 @@ from cody.channel import channel_file
 from cody.desktop import copy_image
 
 MAX_TEXT = 500
-# "Cody, printa": a screenshot on the spot, without the round trip through Claude (the saying is the asking). Short
-# sentences only: a longer one ("send a screenshot to my WhatsApp") goes to Claude, who can send it somewhere
+# "Cody, printa": a screenshot on the spot, without the round trip through Claude (the saying is the asking). The
+# word anywhere in a sentence is enough ("hey Cody, can you take a screenshot of this for me"); one that names a
+# destination ("send a screenshot to my WhatsApp") goes to Claude, who can send it somewhere
 PRINT_WORDS = re.compile(r"\b(printa|tira(r)?\s+(um\s+|uma\s+)?print|print\s+da\s+tela|captura\s+de\s+tela|screen\s?shot"
                          r"|print\s*screen|capture\s+(the\s+|my\s+)?screen|picture\s+of\s+(the|my)\s+screen)\b", re.I)
-PRINT_MAX_WORDS = 6
+PRINT_MAX_WORDS = 16
 # "don't take a screenshot", "não tira print", "what is a screenshot": not a request for one
 NOT_PRINT = re.compile(r"\b(don'?t|do\s+not|never|what\s+is|não|nao|nunca|nem|o\s+que\s+é)\b", re.I)
+# "send a screenshot to my WhatsApp": Claude's job, since it can send the picture somewhere
+PRINT_ELSEWHERE = re.compile(r"\b(send|e-?mail|post|upload|attach|whats\s?app|telegram|slack|discord|session|sessão|sessao"
+                             r"|manda\w*|envi\w+|post\w+|anexa\w*|sobe)\b", re.I)
 QUICK_TEXT = {
     "en": {"print_done": "Screenshot taken. Tap share to send it.", "print_failed": "I could not take the screenshot.",
            "print_clipboard": "Screenshot taken, and it is on your clipboard: paste it anywhere, or tap share."},
@@ -108,7 +112,7 @@ def validate_text(text) -> str:
 def is_print_command(text: str) -> bool:
     """A short sentence asking for a screenshot and nothing else."""
     return (len(text.split()) <= PRINT_MAX_WORDS and PRINT_WORDS.search(text) is not None
-            and NOT_PRINT.search(text) is None)
+            and NOT_PRINT.search(text) is None and PRINT_ELSEWHERE.search(text) is None)
 
 
 def quick_print(language: str = "en", capture=screen.capture) -> dict:
