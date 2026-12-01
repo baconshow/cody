@@ -19,15 +19,16 @@
     :root { color-scheme: light; --bg: #f4efe4; --panel: #fbf8f1; --panel-2: #ffffff; --line: #e2d9c7;
       --ink: #1f1a14; --ink-2: #6b6257; --accent: #d95a14; --button: #ff8a3d; --button-2: #ff9d5c; --on-button: #1f1a14;
       --nav: rgba(251, 248, 241, 0.8); --head-a: #1f1a14; --head-b: #7a6f62; --glow: 0.5;
-      --ease: cubic-bezier(0.32, 0.72, 0, 1); }
+      --shadow: rgba(60, 40, 16, 0.08); --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #1b1a18; --panel: #242321;
       --panel-2: #2c2a28; --line: #3b3936; --ink: #f4efe4; --ink-2: #a8a094; --accent: #ff8a3d; --nav: rgba(36, 35, 33, 0.8);
-      --head-a: #ffffff; --head-b: #a8a094; --glow: 0.22; } }
+      --head-a: #ffffff; --head-b: #a8a094; --glow: 0.22; --shadow: rgba(0, 0, 0, 0.3); } }
     :root[data-theme="dark"] { color-scheme: dark; --bg: #1b1a18; --panel: #242321; --panel-2: #2c2a28; --line: #3b3936;
       --ink: #f4efe4; --ink-2: #a8a094; --accent: #ff8a3d; --nav: rgba(36, 35, 33, 0.8); --head-a: #ffffff; --head-b: #a8a094;
-      --glow: 0.22; }
+      --glow: 0.22; --shadow: rgba(0, 0, 0, 0.3); }
     * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
+    html { scroll-behavior: smooth; overflow-x: clip; }
     body { margin: 0; overflow-x: hidden; transition: background-color 700ms var(--ease), color 700ms var(--ease); background: var(--bg); color: var(--ink); font: 16px/24px "Varela Round", ui-rounded, system-ui, sans-serif;
       -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
@@ -41,22 +42,25 @@
     h1, h2 { text-wrap: balance; }
     p { text-wrap: pretty; }
 
-    nav { position: sticky; top: 24px; z-index: 10; width: max-content; max-width: calc(100% - 32px); margin: 24px auto 0;
-      display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 9999px;
+    nav { position: sticky; top: 16px; z-index: 10; width: calc(100% - 48px); max-width: 1120px; min-height: 64px; margin: 16px auto 0; justify-content: space-between; box-shadow: 0 8px 32px var(--shadow);
+      display: flex; align-items: center; gap: 16px; padding: 8px 12px 8px 24px; border-radius: 24px;
       background: var(--nav); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line); }
-    nav .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 16px; }
-    nav .brand img { width: 24px; height: 24px; border-radius: 8px; }
-    nav .links { display: flex; gap: 16px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+    nav .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 20px; line-height: 28px; }
+    nav .side { display: flex; align-items: center; gap: 8px; }
+    nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    nav .links { display: flex; gap: 24px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
     nav .links a { text-decoration: none; transition: color 400ms var(--ease); }
     nav .links a:hover { color: var(--ink); }
-    @media (max-width: 640px) { nav .links { display: none; } }
+    @media (max-width: 860px) { nav .links { display: none; } nav { width: calc(100% - 32px); padding-left: 16px; } }
 
     .button { display: inline-block; padding: 8px 16px; border-radius: 9999px; background: var(--button); color: var(--on-button);
       text-decoration: none; font-size: 16px; line-height: 24px; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
     .button:hover { background: var(--button-2); transform: translateY(-2px); }
     .button:active { transform: scale(0.98); }
     .button.small { font-size: 14px; line-height: 20px; padding: 8px 12px; }
-    .button.big { padding: 12px 24px; font-size: 18px; line-height: 28px; }
+    .button.big { padding: 12px 24px; min-height: 48px; font-size: 18px; line-height: 24px; box-shadow: 0 8px 32px var(--shadow); }
+    .button.ghost { background: transparent; color: var(--ink-2); border: 1px dashed var(--line); cursor: default; box-shadow: none; }
+    .button.ghost:hover { background: transparent; transform: none; }
 
     .hero { position: relative; padding-block: 96px 64px; text-align: center; }
     /* two soft lights drifting behind the hero, in Cody's orange */
@@ -70,7 +74,7 @@
       font: inherit; cursor: pointer; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
     .theme:hover { background: var(--panel-2); transform: rotate(24deg); }
     .theme:active { transform: scale(0.94); }
-    .hero h1 { max-width: 960px; margin: 0 auto; font-size: 72px; line-height: 1;
+    .hero h1 { max-width: 1080px; margin: 0 auto; font-size: clamp(40px, 6.6vw, 96px); line-height: 1.02; letter-spacing: -0.035em;
       background: linear-gradient(90deg, var(--head-a), var(--head-b)); -webkit-background-clip: text; background-clip: text; color: transparent;
       padding-bottom: 8px; }
     .hero .sub { max-width: 760px; margin: 32px auto 32px; font-size: 24px; line-height: 32px; color: var(--ink-2); }
@@ -81,23 +85,26 @@
     .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 880px; margin: 64px auto 0; }
     .shots img, .card img, .phone img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
     .caption { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--ink-2); text-align: center; }
-    @media (max-width: 720px) { .hero h1 { font-size: 36px; line-height: 40px; } .shots { grid-template-columns: 1fr; } section { padding-block: 64px; } }
+    @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } section { padding-block: 64px; } }
 
     .turn { text-align: center; }
     .turn p { max-width: 960px; margin: 0 auto; font-size: 30px; line-height: 36px; color: var(--ink-2); }
     .turn p + p { margin-top: 16px; color: var(--ink); font-size: 48px; line-height: 1.1; }
 
     .head { max-width: 880px; margin-bottom: 48px; }
-    .head h2 { font-size: 48px; line-height: 1.1; }
+    .head h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
+    .head h2 span, .phone h2 span, .end h2 span { color: var(--ink-2); }
+    .eyebrow { display: block; margin-bottom: 16px; font: 12px/16px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); }
     .head p { margin-top: 16px; font-size: 20px; line-height: 28px; color: var(--ink-2); }
 
     .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 8px 8px 24px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 32px; padding: 8px 8px 24px; box-shadow: 0 8px 32px var(--shadow); }
+    .card img { border-radius: 24px; }
     .card h3 { margin: 24px 16px 8px; font-size: 24px; line-height: 32px; }
     .card h3 span { color: var(--accent); }
     .card p { margin: 0 16px; color: var(--ink-2); }
     @media (max-width: 1100px) { .cards { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } .head h2 { font-size: 36px; line-height: 40px; } .turn p { font-size: 24px; line-height: 32px; } .turn p + p { font-size: 30px; line-height: 36px; } .hero .sub { font-size: 20px; line-height: 28px; } .wrap { padding-inline: 24px; } }
+    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } .turn p { font-size: 24px; line-height: 32px; } .turn p + p { font-size: 30px; line-height: 36px; } .hero .sub { font-size: 20px; line-height: 28px; } .wrap { padding-inline: 24px; } }
 
     .say { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
     .say li { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding: 16px 24px;
@@ -109,15 +116,14 @@
     @media (max-width: 720px) { .say li { grid-template-columns: 1fr; gap: 4px; } }
 
     .phone { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-    .phone h2 { font-size: 48px; line-height: 1.1; }
+    .phone h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
     .phone p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
     @media (max-width: 720px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
 
     .tagline { padding-block: 96px; }
-    .tagline p { max-width: 1080px; margin: 0 auto; font-size: 60px; line-height: 1.1; text-align: center; text-wrap: balance; }
+    .tagline p { max-width: 1120px; margin: 0 auto; font-size: clamp(30px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
     .tagline .w { opacity: 0.28; transition: opacity 700ms var(--ease); }
     .tagline .w.on { opacity: 1; }
-    @media (max-width: 720px) { .tagline p { font-size: 30px; line-height: 36px; } }
 
     .bill { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .bill div { padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
@@ -132,28 +138,52 @@
     .steps b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
     @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
 
-    .faq { max-width: 880px; }
+    .sheet { position: relative; padding: 48px 32px 80px; border: 1px solid var(--line); border-radius: 4px;
+      background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 25% 100%; }
+    .sheet::before, .sheet::after { content: ""; position: absolute; width: 24px; height: 24px; border: 1px solid var(--ink-2); }
+    .sheet::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
+    .sheet::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
+    .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; align-items: start; }
+    details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 8px 32px var(--shadow);
+      transition: transform 700ms var(--ease); }
+    .faq details:nth-child(4n+1) { transform: rotate(-2deg); }
+    .faq details:nth-child(4n+2) { transform: rotate(1.5deg) translateY(32px); }
+    .faq details:nth-child(4n+3) { transform: rotate(1deg); }
+    .faq details:nth-child(4n+4) { transform: rotate(-1.5deg) translateY(32px); }
+    .faq details:hover, .faq details[open], .faq details:focus-within { transform: none; }
+    summary { padding: 24px; cursor: pointer; font-size: 24px; line-height: 32px; list-style: none; }
+    summary::-webkit-details-marker { display: none; }
+    summary small { display: flex; justify-content: space-between; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
+      font: 12px/16px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-2); }
+    summary small::after { content: "+"; font-size: 16px; color: var(--accent); transition: transform 500ms var(--ease); }
+    details[open] summary small::after { transform: rotate(45deg); }
+    details p { padding: 0 24px 24px; color: var(--ink-2); }
+    @media (max-width: 860px) { .faq { grid-template-columns: 1fr; gap: 16px; } .faq details:nth-child(n) { transform: none; }
+      .sheet { padding: 24px 16px; background-image: none; } summary { font-size: 20px; line-height: 28px; } }
+    .free { text-align: center; }
+    .free h2 { max-width: 960px; margin: 0 auto; font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
+    .free h2 span { color: var(--ink-2); }
+    .free > p { max-width: 680px; margin: 24px auto 0; font-size: 20px; line-height: 28px; color: var(--ink-2); }
+    .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px; margin: 48px auto 0; }
+    .choose div { padding: 32px 24px; border: 1px solid var(--line); border-radius: 32px; background: var(--panel); box-shadow: 0 8px 32px var(--shadow); }
+    .choose strong { display: block; font-weight: 400; font-size: 60px; line-height: 1; letter-spacing: -0.03em; }
+    .choose p { margin: 12px 0 24px; color: var(--ink-2); }
+    @media (max-width: 620px) { .choose { grid-template-columns: 1fr; } }
     .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
     .extra div { padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink-2); }
     .extra b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
     .extra small { display: block; margin-bottom: 8px; font-size: 12px; line-height: 16px; color: var(--accent); }
     @media (max-width: 720px) { .extra { grid-template-columns: 1fr; } }
-    details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); margin-bottom: 12px; }
-    summary { padding: 16px 24px; cursor: pointer; font-size: 18px; line-height: 28px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
-    summary::-webkit-details-marker { display: none; }
-    summary::after { content: "+"; color: var(--accent); transition: transform 500ms var(--ease); }
-    details[open] summary::after { transform: rotate(45deg); }
-    details p { padding: 0 24px 24px; color: var(--ink-2); }
 
     .end { text-align: center; }
-    .end h2 { max-width: 880px; margin: 0 auto 32px; font-size: 60px; line-height: 1; }
-    @media (max-width: 720px) { .end h2 { font-size: 36px; line-height: 40px; } }
+    .end h2 { max-width: 960px; margin: 0 auto 32px; font-size: clamp(36px, 5.4vw, 80px); line-height: 1.02; letter-spacing: -0.035em; }
 
     footer { padding-block: 48px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; line-height: 20px; }
     footer .row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; }
     footer a { text-decoration: none; transition: color 400ms var(--ease); }
     footer a:hover { color: var(--ink); }
 
+    #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
     .rise { opacity: 0; transform: translateY(64px); filter: blur(12px);
       transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease); }
     .rise.in { opacity: 1; transform: none; filter: none; }
@@ -163,21 +193,27 @@
       .tagline .w { opacity: 1; transition: none; }
       .button, .say li, .theme, body { transition: none; }
       .glow i { animation: none; }
+      details { transition: none; }
+      .faq details:nth-child(n) { transform: none; }
     }
   </style>
 </head>
 <body>
+<canvas id="field" aria-hidden="true"></canvas>
 <a class="skip" href="#main">Skip to content</a>
 <nav aria-label="Main">
-  <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="24" height="24">Hey Cody</a>
+  <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="32" height="32">Hey Cody</a>
   <span class="links">
     <a href="#does">What it does</a>
     <a href="#say">Say it</a>
     <a href="#private">Private</a>
+    <a href="#free">Free software</a>
     <a href="#questions">Questions</a>
   </span>
-  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
-  <a class="button small" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download</a>
+  <span class="side">
+    <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
+    <a class="button small" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download ↓</a>
+  </span>
 </nav>
 
 <main id="main">
@@ -186,7 +222,7 @@
     <h1>Claude Code can build anything.<br>It just can't hear you.</h1>
     <p class="sub"><b>Hey Cody gives it ears, a voice and a face.</b> Say what you want from the couch, the kitchen or
       your phone, and the real Claude Code on your computer does it. Then it comes to get you when it is done.</p>
-    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows</a>
+    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows ↓</a>
     <p class="note">Free. macOS and Linux <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">from source</a>.</p>
     <ul class="proof" aria-label="What you do not need">
       <li>Open source, MIT</li>
@@ -208,9 +244,9 @@
 
   <section class="wrap" id="does">
     <div class="head rise">
-      <h2>Ears, a voice, eyes and hands.</h2>
-      <p>Not a chatbot with a face. Claude Code with a face: the same agent that edits your files, runs your tests
-        and ships your work.</p>
+      <span class="eyebrow">01 / What it is</span>
+      <h2>Ears, a voice, eyes and hands. <span>Claude Code with a face.</span></h2>
+      <p>Not a chatbot in a costume. The same agent that edits your files, runs your tests and ships your work.</p>
     </div>
     <div class="cards">
       <article class="card rise">
@@ -242,7 +278,8 @@
 
   <section class="wrap" id="say">
     <div class="head rise">
-      <h2>Just say it.</h2>
+      <span class="eyebrow">02 / Say it</span>
+      <h2>Just say it. <span>It gets done.</span></h2>
       <p>You are on the couch. The laptop is across the room. You do not feel like typing. You do not have to.</p>
     </div>
     <ul class="say rise">
@@ -259,7 +296,8 @@
   <section class="wrap">
     <div class="phone">
       <div class="rise">
-        <h2>Your phone is the remote.</h2>
+        <span class="eyebrow">03 / Anywhere in the house</span>
+        <h2>Your phone <span>is the remote.</span></h2>
         <p>Scan one QR code. Now Claude Code is in your pocket: talk to it from the kitchen, send it a photo, get
           your screen back. It runs on your own private network, so only your own devices get in.</p>
       </div>
@@ -275,7 +313,8 @@
 
   <section class="wrap" id="private">
     <div class="head rise">
-      <h2>No new bill. No new account. No server of ours.</h2>
+      <span class="eyebrow">04 / Yours</span>
+      <h2>No new bill. No new account. <span>No server of ours.</span></h2>
       <p>Other assistants sell you a plan and route your words through their cloud. Cody has no cloud.</p>
     </div>
     <div class="bill rise">
@@ -290,7 +329,8 @@
 
   <section class="wrap" id="install">
     <div class="head rise">
-      <h2>Three steps.</h2>
+      <span class="eyebrow">05 / Install</span>
+      <h2>Three steps. <span>Then say hey.</span></h2>
       <p>You need <a href="https://code.claude.com">Claude Code</a>, installed and signed in.</p>
     </div>
     <ol class="steps rise">
@@ -304,23 +344,36 @@
     </div>
   </section>
 
-  <section class="wrap" id="questions">
-    <div class="head rise"><h2>Questions.</h2></div>
-    <div class="faq rise">
-      <details><summary>Does Cody burn my tokens?</summary><p>Watching Claude Code costs nothing. What you say to Cody counts on your Claude plan the same as if you had typed it. Screenshots and usage checks never reach Claude.</p></details>
-      <details><summary>Do I need a Claude plan?</summary><p>Yes. Cody drives Claude Code, so you need Claude Code installed and signed in. Cody adds no cost on top.</p></details>
-      <details><summary>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is made for Claude Code only.</p></details>
-      <details><summary>Does it work on a Mac?</summary><p>From source today, on macOS and Linux. The installer is for Windows.</p></details>
-      <details><summary>What leaves my computer?</summary><p>Nothing goes to us. What you say goes to Claude Code, as if you had typed it. In Chrome, speech recognition is the browser's own service. A cloud voice, if you choose one, receives the text it speaks.</p></details>
-      <details><summary>Can it run commands without asking?</summary><p>Claude Code's own permissions decide, the same as when you type. When it asks, Cody asks you out loud.</p></details>
-      <details><summary>Why does the voice session show a warning when it starts?</summary><p>Voice uses a Claude Code feature that is still a research preview, so Claude Code asks you to confirm it each time.</p></details>
-      <details><summary>Is it made by Anthropic?</summary><p>No. Cody is an unofficial fan project.</p></details>
+  <section class="wrap free" id="free">
+    <span class="eyebrow rise">06 / Free software</span>
+    <h2 class="rise">Proudly free software. <span>Free as in freedom, and as in price.</span></h2>
+    <p class="rise">Every line of Cody is open, under the MIT license. Read it, change it, ship your own. That is how
+      the best tools we ever used were made, and it is how this one stays honest.</p>
+    <div class="choose rise">
+      <div><strong>Free</strong><p>The whole thing. No trial, no limits.</p>
+        <a class="button" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download ↓</a></div>
+      <div><strong>$9</strong><p>The same download. You just like Cody.</p>
+        <span class="button ghost" aria-disabled="true">Soon</span></div>
     </div>
   </section>
 
+  <section class="wrap" id="questions">
+    <div class="head rise"><span class="eyebrow">07 / Before you make it yours</span><h2>A few useful details.</h2></div>
+    <div class="sheet rise"><div class="faq">
+      <details><summary><small>Usage</small>Does Cody burn my tokens?</summary><p>Watching Claude Code costs nothing. What you say to Cody counts on your Claude plan the same as if you had typed it. Screenshots and usage checks never reach Claude.</p></details>
+      <details><summary><small>What you need</small>Do I need a Claude plan?</summary><p>Yes. Cody drives Claude Code, so you need Claude Code installed and signed in. Cody adds no cost on top.</p></details>
+      <details><summary><small>Other agents</small>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is made for Claude Code only.</p></details>
+      <details><summary><small>Systems</small>Does it work on a Mac?</summary><p>From source today, on macOS and Linux. The installer is for Windows.</p></details>
+      <details><summary><small>Privacy</small>What leaves my computer?</summary><p>Nothing goes to us. What you say goes to Claude Code, as if you had typed it. In Chrome, speech recognition is the browser's own service. A cloud voice, if you choose one, receives the text it speaks.</p></details>
+      <details><summary><small>Permissions</small>Can it run commands without asking?</summary><p>Claude Code's own permissions decide, the same as when you type. When it asks, Cody asks you out loud.</p></details>
+      <details><summary><small>The warning</small>Why does the voice session show a warning when it starts?</summary><p>Voice uses a Claude Code feature that is still a research preview, so Claude Code asks you to confirm it each time.</p></details>
+      <details><summary><small>Who makes it</small>Is it made by Anthropic?</summary><p>No. Cody is an unofficial fan project.</p></details>
+    </div></div>
+  </section>
+
   <section class="end wrap rise">
-    <h2>Give your Claude Code a face.</h2>
-    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows</a>
+    <h2>Give your Claude Code <span>a face.</span></h2>
+    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows ↓</a>
   </section>
 </main>
 
@@ -346,6 +399,48 @@
       try { localStorage.setItem(key, root.dataset.theme); } catch (e) { /* no storage */ }
     });
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // the background: a quiet lattice of dots; the ones near the pointer light up and reach for it
+    (function field() {
+      var canvas = document.getElementById('field'), ctx = canvas.getContext && canvas.getContext('2d');
+      if (!ctx) return;
+      var STEP = 96, REACH = 220, dots = [], w = 0, h = 0, mouse = { x: -999, y: -999 }, frame = 0, clock = 0;
+      function size() {
+        var ratio = Math.min(window.devicePixelRatio || 1, 2);
+        w = window.innerWidth; h = window.innerHeight;
+        canvas.width = w * ratio; canvas.height = h * ratio;
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        dots = [];
+        for (var y = STEP / 2; y < h + STEP; y += STEP) {
+          for (var x = STEP / 2; x < w + STEP; x += STEP) dots.push({ x: x, y: y, seed: ((x * 13 + y * 7) % 628) / 100 });
+        }
+        draw();
+      }
+      function draw() {
+        var style = getComputedStyle(root), ink = style.getPropertyValue('--ink-2').trim(), hot = style.getPropertyValue('--button').trim();
+        ctx.clearRect(0, 0, w, h);
+        for (var i = 0; i < dots.length; i += 1) {
+          var d = dots[i];
+          var x = d.x + Math.cos(clock + d.seed) * 10, y = d.y + Math.sin(clock * 0.8 + d.seed) * 10;
+          var near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / REACH);
+          if (near > 0) {
+            ctx.globalAlpha = near * 0.5; ctx.strokeStyle = hot; ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+          }
+          ctx.globalAlpha = 0.16 + near * 0.7; ctx.fillStyle = near > 0 ? hot : ink;
+          ctx.beginPath(); ctx.arc(x, y, 1.5 + near * 2, 0, 6.2832); ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      function tick() { clock += 0.006; draw(); frame = requestAnimationFrame(tick); }
+      function run() { cancelAnimationFrame(frame); if (!still && !document.hidden) frame = requestAnimationFrame(tick); }
+      window.addEventListener('resize', size, { passive: true });
+      window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; if (still) draw(); }, { passive: true });
+      document.addEventListener('visibilitychange', run);
+      new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+      size(); run();
+    })();
+
     var rise = document.querySelectorAll('.rise');
     var line = document.getElementById('tagline');
     var words = line.textContent.trim().split(/\s+/);
