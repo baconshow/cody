@@ -1,6 +1,10 @@
 # Privacy
 
-Short version: **Cody sends nothing to its author.** No account, no analytics, no tracking.
+Short version: **Cody collects nothing.** It has no server of its own, no account, no analytics and no tracking.
+Everything Cody keeps, it keeps on your computer, and nothing is sent to its author.
+
+The only things that leave your computer go to services you chose yourself: your own Claude Code, your browser's
+speech recognition, and ElevenLabs if you bring your own key. Each one is in the table below, with when it happens.
 
 Kept on your computer: timers, memory, custom scenes, hook events (time, kind and the first characters of a session id),
 settings, the ElevenLabs key, screenshots (in memory and on the clipboard; the latest five as files, only when Claude was asked to hand one on), the latest 50 pictures sent with the clip. From Claude Code's transcripts
@@ -23,6 +27,10 @@ What leaves your computer, and only because you use it:
 | A request for the latest version number | GitHub | Only if you turn on "Tell me when there is a new version" (off by default) |
 | Your phone's connection | Tailscale, inside your own tailnet | Only if you set up the phone |
 | The Android app's requests (the token, the heads-up list) | Your own computer, through your tailnet; nowhere else | Only with the app installed and paired; the "even with the app closed" switch is off by default |
+
+The website is a separate thing. Its "talk to Cody" preview sends what you say there to a small server of the
+project and to Claude for an answer. That server stores nothing and logs no question; it counts visitors by a salted
+hash of the address, in memory only. The Cody you install never talks to it.
 
 Cody's hosted voice is not offered yet. If it ever is, it will be opt-in, explained on screen ("the spoken text
 passes through the Cody server and is not kept"), and this page will list it before it ships.
