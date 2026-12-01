@@ -190,8 +190,6 @@
       transition: transform 700ms var(--ease); filter: drop-shadow(0 8px 16px var(--shadow)); }
     .buddy:hover { transform: translateY(-4px) scale(1.04); }
     .buddy:active { transform: scale(0.98); }
-    .buddy span { display: block; margin-top: 4px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 9999px; background: var(--nav);
-      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
     .cody-svg { display: block; width: 100%; height: auto; overflow: visible; }
     .cody-svg .head { transform-box: fill-box; transform-origin: 50% 80%; transition: transform 300ms var(--ease); }
     .cody-svg .face { transition: transform 200ms var(--ease); }
@@ -440,7 +438,7 @@
   </section>
 </main>
 
-<button class="buddy" id="buddy" type="button" aria-haspopup="dialog" aria-label="Talk to Cody"><span>Talk to me</span></button>
+<button class="buddy" id="buddy" type="button" aria-haspopup="dialog" aria-label="Talk to Cody" title="Talk to Cody"></button>
 <section class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Talk to Cody" hidden>
   <button class="close" id="stage-close" type="button">Close ×</button>
   <button class="big" id="stage-cody" type="button" aria-label="Tap Cody and talk"></button>
