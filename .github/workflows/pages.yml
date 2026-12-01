@@ -1,11 +1,11 @@
 name: Landing page
 
-# Publishes site/ (plus the README's GIF) to GitHub Pages. Needs Pages set to "GitHub Actions" in the repository
+# Publishes site/ (plus the README's media, the font and the icon) to GitHub Pages. Needs Pages set to "GitHub Actions" in the repository
 # settings (docs/BACON-TODO.md).
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/media/**]
+    paths: [site/**, docs/media/**, web/fonts/**, web/icon-192.png]
   workflow_dispatch:
 
 permissions:
@@ -25,7 +25,12 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: cp docs/media/cody-scenes.gif site/
+      - name: Media, font and icon the page uses
+        run: |
+          mkdir -p site/media site/fonts
+          cp docs/media/*.gif docs/media/home/*.jpg docs/media/play/feature-graphic.png site/media/
+          cp web/fonts/*.woff2 site/fonts/
+          cp web/icon-192.png site/icon.png
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

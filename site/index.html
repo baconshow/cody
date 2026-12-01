@@ -3,65 +3,346 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cody · a desk pet for Claude Code</title>
-  <meta name="description" content="Cody brings Claude Code to life: a desk pet that reacts to what Claude does, takes orders by voice and tells your phone when Claude needs you. Free, MIT, private.">
+  <title>Hey Cody · Claude Code, out of the window</title>
+  <meta name="description" content="Hey Cody gives Claude Code ears, a voice and a face. Say what you want and the real Claude Code on your computer does it. Free, open source, no API key, nothing leaves your computer.">
+  <meta property="og:title" content="Hey Cody · Claude Code, out of the window">
+  <meta property="og:description" content="Say what you want. The real Claude Code on your computer does it, then comes to get you when it is done.">
+  <meta property="og:image" content="https://baconshow.github.io/cody/media/feature-graphic.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="icon.png">
   <style>
-    :root { color-scheme: dark; --ink: #f7f4ee; --ink-2: #9c96a8; --bg: #000; --accent: #ef6a22; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 18px/1.5 system-ui, sans-serif; }
-    main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
-    h1 { font-size: 44px; margin: 0 0 4px; } h2 { margin-top: 40px; }
-    .lede { color: var(--ink-2); font-size: 20px; }
-    img { width: 100%; height: auto; border-radius: 12px; margin: 24px 0; }
-    .buttons a { display: inline-block; margin: 6px 8px 6px 0; padding: 10px 16px; border-radius: 10px;
-      background: var(--ink); color: #000; text-decoration: none; font-weight: 600; }
-    .buttons a.alt { background: transparent; color: var(--ink); border: 1px solid #333; }
-    code { background: #15131a; padding: 2px 6px; border-radius: 6px; }
-    small { color: var(--ink-2); }
-    ul { padding-left: 20px; } li { margin: 8px 0; }
+    @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin.woff2") format("woff2"); font-display: swap;
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+    @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin-ext.woff2") format("woff2"); font-display: swap;
+      unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+    :root { color-scheme: dark; --bg: #000000; --panel: #181818; --panel-2: #1f1f1f; --line: #313131;
+      --ink: #ffffff; --ink-2: #9b9b9b; --accent: #ff8a3d; --ease: cubic-bezier(0.32, 0.72, 0, 1); }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/24px "Varela Round", ui-rounded, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased; }
+    a { color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+    .skip { position: absolute; left: 16px; top: -64px; background: var(--ink); color: #000; padding: 8px 12px; border-radius: 8px;
+      transition: top 400ms var(--ease); z-index: 20; }
+    .skip:focus { top: 16px; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 24px; }
+    section { padding-block: 96px; }
+    h1, h2, h3, p { margin: 0; font-weight: 400; }
+    h1, h2 { text-wrap: balance; }
+    p { text-wrap: pretty; }
+
+    nav { position: sticky; top: 24px; z-index: 10; width: max-content; max-width: calc(100% - 32px); margin: 24px auto 0;
+      display: flex; align-items: center; gap: 24px; padding: 8px 8px 8px 16px; border-radius: 9999px;
+      background: rgba(24, 24, 24, 0.8); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line); }
+    nav .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 16px; }
+    nav .brand img { width: 24px; height: 24px; border-radius: 8px; }
+    nav .links { display: flex; gap: 16px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+    nav .links a { text-decoration: none; transition: color 400ms var(--ease); }
+    nav .links a:hover { color: var(--ink); }
+    @media (max-width: 640px) { nav .links { display: none; } }
+
+    .button { display: inline-block; padding: 8px 16px; border-radius: 9999px; background: var(--accent); color: #000;
+      text-decoration: none; font-size: 16px; line-height: 24px; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
+    .button:hover { background: #ffa366; transform: translateY(-2px); }
+    .button:active { transform: scale(0.98); }
+    .button.small { font-size: 14px; line-height: 20px; padding: 8px 12px; }
+    .button.big { padding: 12px 24px; font-size: 18px; line-height: 28px; }
+
+    .hero { padding-block: 96px 64px; text-align: center; }
+    .hero h1 { max-width: 680px; margin: 0 auto; font-size: 60px; line-height: 1;
+      background: linear-gradient(90deg, #ffffff, #9b9b9b); -webkit-background-clip: text; background-clip: text; color: transparent;
+      padding-bottom: 8px; }
+    .hero .sub { max-width: 680px; margin: 24px auto 32px; font-size: 20px; line-height: 28px; color: var(--ink-2); }
+    .hero .sub b { color: var(--ink); font-weight: 400; }
+    .hero .note { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+    .proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 32px auto 0; padding: 0; list-style: none; }
+    .proof li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 9999px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px; margin: 64px auto 0; }
+    .shots img, .card img, .phone img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
+    .caption { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--ink-2); text-align: center; }
+    @media (max-width: 720px) { .hero h1 { font-size: 36px; line-height: 40px; } .shots { grid-template-columns: 1fr; } section { padding-block: 64px; } }
+
+    .turn { text-align: center; }
+    .turn p { max-width: 680px; margin: 0 auto; font-size: 24px; line-height: 32px; color: var(--ink-2); }
+    .turn p + p { margin-top: 16px; color: var(--ink); font-size: 30px; line-height: 36px; }
+
+    .head { max-width: 680px; margin-bottom: 48px; }
+    .head h2 { font-size: 36px; line-height: 40px; }
+    .head p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
+
+    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 8px 8px 24px; }
+    .card h3 { margin: 24px 16px 8px; font-size: 24px; line-height: 32px; }
+    .card h3 span { color: var(--accent); }
+    .card p { margin: 0 16px; color: var(--ink-2); }
+    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+
+    .say { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
+    .say li { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding: 16px 24px;
+      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+      transition: background-color 500ms var(--ease), transform 500ms var(--ease); }
+    .say li:hover { background: var(--panel-2); transform: translateX(4px); }
+    .say q { font-size: 18px; line-height: 28px; quotes: "\201C" "\201D"; }
+    .say span { color: var(--ink-2); }
+    @media (max-width: 720px) { .say li { grid-template-columns: 1fr; gap: 4px; } }
+
+    .phone { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+    .phone h2 { font-size: 36px; line-height: 40px; }
+    .phone p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
+    @media (max-width: 720px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
+
+    .tagline { padding-block: 96px; }
+    .tagline p { max-width: 880px; margin: 0 auto; font-size: 48px; line-height: 1.1; text-align: center; text-wrap: balance; }
+    .tagline .w { opacity: 0.28; transition: opacity 700ms var(--ease); }
+    .tagline .w.on { opacity: 1; }
+    @media (max-width: 720px) { .tagline p { font-size: 30px; line-height: 36px; } }
+
+    .bill { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .bill div { padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
+    .bill h3 { font-size: 20px; line-height: 28px; color: var(--accent); }
+    .bill p { margin-top: 8px; color: var(--ink-2); }
+    @media (max-width: 900px) { .bill { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .bill { grid-template-columns: 1fr; } }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; margin: 0; list-style: none; counter-reset: step; }
+    .steps li { counter-increment: step; padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: var(--ink-2); }
+    .steps li::before { content: counter(step); display: block; margin-bottom: 12px; font-size: 36px; line-height: 40px; color: var(--accent); }
+    .steps b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
+    @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
+
+    .faq { max-width: 760px; }
+    details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); margin-bottom: 12px; }
+    summary { padding: 16px 24px; cursor: pointer; font-size: 18px; line-height: 28px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+    summary::-webkit-details-marker { display: none; }
+    summary::after { content: "+"; color: var(--accent); transition: transform 500ms var(--ease); }
+    details[open] summary::after { transform: rotate(45deg); }
+    details p { padding: 0 24px 24px; color: var(--ink-2); }
+
+    .end { text-align: center; }
+    .end h2 { max-width: 680px; margin: 0 auto 32px; font-size: 48px; line-height: 1; }
+    @media (max-width: 720px) { .end h2 { font-size: 36px; line-height: 40px; } }
+
+    footer { padding-block: 48px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; line-height: 20px; }
+    footer .row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; }
+    footer a { text-decoration: none; transition: color 400ms var(--ease); }
+    footer a:hover { color: var(--ink); }
+
+    .rise { opacity: 0; transform: translateY(64px); filter: blur(12px);
+      transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease); }
+    .rise.in { opacity: 1; transform: none; filter: none; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .rise { opacity: 1; transform: none; filter: none; transition: none; }
+      .tagline .w { opacity: 1; transition: none; }
+      .button, .say li { transition: none; }
+    }
   </style>
 </head>
 <body>
-<main>
-  <h1>Cody</h1>
-  <p class="lede">Bring your Claude Code to life: a desk pet that reacts to what Claude does, takes orders by voice
-    and tells your phone when Claude needs you.</p>
-  <img src="cody-scenes.gif" alt="Cody at work: a monitor full of code, a thinking bubble, a bug with a DEBUG MODE sign, confetti, coffee and a nightcap" width="480" height="288">
-  <div class="buttons">
-    <a href="https://github.com/baconshow/cody/releases/latest">Download for Windows</a>
-    <a class="alt" href="https://github.com/baconshow/cody#claude-code-plugin">Claude Code plugin</a>
-    <a class="alt" href="https://github.com/baconshow/cody">Source on GitHub</a>
-  </div>
-  <h2>The pitch</h2>
-  <p><small>Written like a brochure, for a thing that is free and MIT. Some of it you turn on first.</small></p>
-  <ul>
-    <li><strong>Bring your Claude Code to life.</strong> A desk pet that reacts, live, to every search, edit, command,
-      failed test and permission prompt.</li>
-    <li><strong>Command Claude Code by voice.</strong> Say "Cody" from the couch: your words land in a real Claude Code
-      session on your computer, and it answers out loud. When it asks to run something, say yes or no.</li>
-    <li><strong>Change your own code without the keyboard.</strong> "Cody, add a dark mode toggle to the settings page."
-      Claude edits your project, on your computer. Quick questions about the code work the same way.</li>
-    <li><strong>Everything you plugged into Claude Code, by voice.</strong> The MCP servers the voice session loads answer
-      through Cody, under the same permission settings.</li>
-    <li><strong>Message your other Claude conversations.</strong> "Cody, tell the payments session to run the tests."
-      Claude can message another Claude Code session running there, a local one in Claude Desktop's Code tab included.</li>
-    <li><strong>Keep an eye on every session.</strong> A long task done or Claude waiting for you: Cody says so
-      and, with the Android app, your phone buzzes. A widget keeps the last heads-up.</li>
-    <li><strong>Know where you stand with your plan.</strong> "Cody, how much usage do I have left?": the session and
-      the week, said and shown on screen, with when each resets.</li>
-    <li><strong>A desk buddy on top.</strong> Timers, reminders, a memory of how you like things, screenshots on your
-      phone, ready to share, a mini Cody that points at the button you asked about, scenes and skins.</li>
-    <li><strong>Installs in three steps,</strong> with Claude Code already there. Download, open Cody, scan the QR codes. The
-      first run walks you through the voice session and the private network.</li>
-  </ul>
-  <h2>What it does</h2>
-  <p>Types along while Claude edits code, thinks while commands run, finds a bug when a test fails, throws confetti
-    when a long task is done, and dozes off when Claude is closed. Hold it (or say "Cody") and ask anything: your words
-    go into your own Claude Code session, and Cody answers out loud.</p>
-  <h2>Private by default</h2>
-  <p>Cody runs on your computer and uses your own Claude Code. Nothing is sent to its author. Your phone reaches it
-    through your own Tailscale network; Cody is not published on the internet.</p>
-  <p><small>Unofficial fan project, MIT license. Not affiliated with, endorsed by or sponsored by Anthropic. Claude and
-    Claude Code are trademarks of Anthropic, PBC.</small></p>
+<a class="skip" href="#main">Skip to content</a>
+<nav aria-label="Main">
+  <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="24" height="24">Hey Cody</a>
+  <span class="links">
+    <a href="#does">What it does</a>
+    <a href="#say">Say it</a>
+    <a href="#private">Private</a>
+    <a href="#questions">Questions</a>
+  </span>
+  <a class="button small" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download</a>
+</nav>
+
+<main id="main">
+  <section class="hero wrap" id="top">
+    <h1>Claude Code can build anything.<br>It just can't hear you.</h1>
+    <p class="sub"><b>Hey Cody gives it ears, a voice and a face.</b> Say what you want from the couch, the kitchen or
+      your phone, and the real Claude Code on your computer does it. Then it comes to get you when it is done.</p>
+    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows</a>
+    <p class="note">Free. macOS and Linux <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">from source</a>.</p>
+    <ul class="proof" aria-label="What you do not need">
+      <li>Open source, MIT</li>
+      <li>No API key</li>
+      <li>No tokens to pay</li>
+      <li>Nothing leaves your computer</li>
+    </ul>
+    <div class="shots rise">
+      <img src="media/cody-at-work.gif" width="360" height="500" alt="Cody reacting to Claude Code: a magnifier while it searches, confetti when the work is done, a spoken request turning into a code change, and Cody asking before a command">
+      <img src="media/cody-start-server.gif" width="360" height="500" loading="lazy" alt="Someone says: Cody, start the server. Claude finds the project, reads its port and starts it, and Cody says the server is up on port 8787">
+    </div>
+    <p class="caption">The real Cody. The terminals and the cards are drawn, with made up commands.</p>
+  </section>
+
+  <section class="turn wrap rise">
+    <p>Every AI lives in a window. You sit in front of it, you type, you wait, you watch.</p>
+    <p>Cody takes Claude Code out of the window.</p>
+  </section>
+
+  <section class="wrap" id="does">
+    <div class="head rise">
+      <h2>Ears, a voice, eyes and hands.</h2>
+      <p>Not a chatbot with a face. Claude Code with a face: the same agent that edits your files, runs your tests
+        and ships your work.</p>
+    </div>
+    <div class="cards">
+      <article class="card rise">
+        <img src="media/voice.jpg" width="640" height="400" loading="lazy" alt="Cody turned sideways, listening, with its answer written above it">
+        <h3><span>Ears.</span> Say "Hey Cody" and talk.</h3>
+        <p>Your words go straight into a real Claude Code session, with your files, your tools and your MCP servers.
+          It answers out loud, in the voice you pick.</p>
+      </article>
+      <article class="card rise">
+        <img src="media/thinking.jpg" width="640" height="400" loading="lazy" alt="Cody with a thought bubble over its head">
+        <h3><span>Eyes.</span> It watches every session.</h3>
+        <p>One is done: Cody cheers. One is stuck waiting for your permission: Cody knocks on the screen and tells
+          you. Stop babysitting the terminal.</p>
+      </article>
+      <article class="card rise">
+        <img src="media/code.jpg" width="640" height="400" loading="lazy" alt="Cody typing on a tiny keyboard in front of a monitor full of code">
+        <h3><span>Hands.</span> It does the work.</h3>
+        <p>It edits the code, starts the server, runs the tests, sets the timer. Say "screenshot" anywhere in the
+          sentence and your screen is on your clipboard.</p>
+      </article>
+      <article class="card rise">
+        <img src="media/skins.jpg" width="640" height="400" loading="lazy" alt="Three skins: a pumpkin with a witch hat, an aviator with round glasses, the boss with sunglasses and a moustache">
+        <h3><span>A face.</span> It redraws itself.</h3>
+        <p>Ask for a mustache, a party hat, a sign with your team's name. Claude draws it and Cody wears it. Or pick a
+          whole new look: a pumpkin, an aviator, the boss.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="say">
+    <div class="head rise">
+      <h2>Just say it.</h2>
+      <p>You are on the couch. The laptop is across the room. You do not feel like typing. You do not have to.</p>
+    </div>
+    <ul class="say rise">
+      <li><q>Hey Cody, start the server.</q><span>Claude finds the project, reads its port and starts it. Cody tells you it is up.</span></li>
+      <li><q>Fix the typo on the login page.</q><span>Claude edits the file in your project.</span></li>
+      <li><q>Tell the payments session to run the tests.</q><span>Claude messages that other Claude Code session.</span></li>
+      <li><q>Take a screenshot.</q><span>Your screen, on your clipboard and on your phone, without a round trip to Claude.</span></li>
+      <li><q>How much usage do I have left?</q><span>Your five hour window and your week, said out loud.</span></li>
+      <li><q>Remind me about the pizza in twelve minutes.</q><span>A timer that rings wherever Cody is open.</span></li>
+    </ul>
+    <p class="caption">When Claude wants to run a command, Cody asks you first. Say yes or no.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="phone">
+      <div class="rise">
+        <h2>Your phone is the remote.</h2>
+        <p>Scan one QR code. Now Claude Code is in your pocket: talk to it from the kitchen, send it a photo, get
+          your screen back. It runs on your own private network, so only your own devices get in.</p>
+      </div>
+      <div class="rise">
+        <img src="media/little-window.jpg" width="640" height="400" loading="lazy" alt="Cody in a small window floating over a code editor">
+      </div>
+    </div>
+  </section>
+
+  <section class="tagline wrap" aria-label="Why Cody">
+    <p id="tagline">You already pay for the smartest coder in the world. Stop walking to the desk to talk to it.</p>
+  </section>
+
+  <section class="wrap" id="private">
+    <div class="head rise">
+      <h2>No new bill. No new account. No server of ours.</h2>
+      <p>Other assistants sell you a plan and route your words through their cloud. Cody has no cloud.</p>
+    </div>
+    <div class="bill rise">
+      <div><h3>No tokens</h3><p>Cody runs on the Claude plan you already have.</p></div>
+      <div><h3>No key</h3><p>Nothing to paste. Nothing to rotate.</p></div>
+      <div><h3>No cloud</h3><p>Your voice, your code and your memory stay on your computer. There is nothing for us to see.</p></div>
+      <div><h3>No lock</h3><p>MIT license. Read every line.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <div class="head rise">
+      <h2>Three steps.</h2>
+      <p>You need <a href="https://code.claude.com">Claude Code</a>, installed and signed in.</p>
+    </div>
+    <ol class="steps rise">
+      <li><b>Download</b>Open CodySetup.exe. Cody lands in your Start menu and your tray.</li>
+      <li><b>Open Cody</b>The first run opens the voice session and walks you through the microphone.</li>
+      <li><b>Say "Hey Cody"</b>Then scan the QR codes if you want it on your phone.</li>
+    </ol>
+  </section>
+
+  <section class="wrap" id="questions">
+    <div class="head rise"><h2>Questions.</h2></div>
+    <div class="faq rise">
+      <details><summary>Do I need a Claude plan?</summary><p>Yes. Cody drives Claude Code, so you need Claude Code installed and signed in. Cody adds no cost on top.</p></details>
+      <details><summary>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is made for Claude Code only.</p></details>
+      <details><summary>Does it work on a Mac?</summary><p>From source today, on macOS and Linux. The installer is for Windows.</p></details>
+      <details><summary>What leaves my computer?</summary><p>Nothing goes to us. What you say goes to Claude Code, as if you had typed it. In Chrome, speech recognition is the browser's own service. A cloud voice, if you choose one, receives the text it speaks.</p></details>
+      <details><summary>Can it run commands without asking?</summary><p>Claude Code's own permissions decide, the same as when you type. When it asks, Cody asks you out loud.</p></details>
+      <details><summary>Why does the voice session show a warning when it starts?</summary><p>Voice uses a Claude Code feature that is still a research preview, so Claude Code asks you to confirm it each time.</p></details>
+      <details><summary>Is it made by Anthropic?</summary><p>No. Cody is an unofficial fan project.</p></details>
+    </div>
+  </section>
+
+  <section class="end wrap rise">
+    <h2>Give your Claude Code a face.</h2>
+    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows</a>
+  </section>
 </main>
+
+<footer class="wrap">
+  <div class="row">
+    <a href="https://github.com/baconshow/cody">Source on GitHub</a>
+    <a href="https://github.com/baconshow/cody/blob/main/docs/MANUAL.md">Manual</a>
+    <a href="https://github.com/baconshow/cody/blob/main/PRIVACY.md">Privacy</a>
+    <a href="https://github.com/baconshow/cody/blob/main/SECURITY.md">Security</a>
+    <a href="https://github.com/baconshow/cody/blob/main/LICENSE">MIT license</a>
+  </div>
+  <p>Unofficial fan project. Not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are
+    trademarks of Anthropic, PBC. Not related to Sourcegraph's Cody.</p>
+</footer>
+
+<script>
+  (function () {
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var rise = document.querySelectorAll('.rise');
+    var line = document.getElementById('tagline');
+    var words = line.textContent.trim().split(/\s+/);
+    line.textContent = '';
+    words.forEach(function (text, i) {
+      var span = document.createElement('span');
+      span.className = 'w';
+      span.textContent = text;
+      line.appendChild(span);
+      if (i < words.length - 1) line.appendChild(document.createTextNode(' '));
+    });
+    var spans = line.querySelectorAll('.w');
+    if (still || !('IntersectionObserver' in window)) {
+      rise.forEach(function (el) { el.classList.add('in'); });
+      spans.forEach(function (el) { el.classList.add('on'); });
+      return;
+    }
+    var seen = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
+      });
+    }, { rootMargin: '0px 0px -10% 0px' });
+    rise.forEach(function (el) { seen.observe(el); });
+
+    // the tagline lights up word by word while it crosses the middle of the screen
+    var waiting = false;
+    function light() {
+      waiting = false;
+      var box = line.getBoundingClientRect();
+      var start = window.innerHeight * 0.85, end = window.innerHeight * 0.35;
+      var done = (start - box.top) / (start - end + box.height);
+      var count = Math.round(Math.max(0, Math.min(1, done)) * spans.length);
+      spans.forEach(function (el, i) { el.classList.toggle('on', i < count); });
+    }
+    function ask() { if (!waiting) { waiting = true; requestAnimationFrame(light); } }
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask, { passive: true });
+    light();
+  })();
+</script>
 </body>
 </html>
