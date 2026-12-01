@@ -44,6 +44,10 @@ def main(argv: list[str] | None = None) -> int:
         from cody import doctor
         from cody.config import load_config
         return doctor.main(load_config())
+    if argv == ["--overlay"]:               # the mini Cody on the screen, started by the voice channel (cody/pointer.py)
+        from cody.overlay import main as overlay
+        overlay()
+        return 0
     if argv == ["--channel"]:
         from cody.channel import main as channel
         channel()

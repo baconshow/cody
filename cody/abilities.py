@@ -43,7 +43,8 @@ TEXTS = {
                 "the screen (\"where is the export button?\"): the picture goes into this conversation. Then call "
                 "point to show them the spot.",
         "point": "A mini Cody flies to a spot on the user's computer screen and points at it, with a short speech "
-                 "bubble (Windows only). x and y are pixels in the latest look picture. `text` is the bubble (a few "
+                 "bubble (Windows only). x and y are pixels of the latest look picture itself (the width and height look "
+                 "gave you), not of the real screen. `text` is the bubble (a few "
                  "words, like \"Right here! Click Export\"). Then reply as usual.",
         "set": "{kind} \"{label}\" set: rings at {time}.", "kind_timer": "Timer", "kind_reminder": "Reminder",
         "none": "No timers running.", "running": "Running: {list}.", "item": "\"{label}\" at {time} (id {id})",
@@ -64,6 +65,8 @@ TEXTS = {
         "look_failed": "The screen could not be captured on this computer.",
         "pointed": "Cody is pointing at it on the screen. Now reply.",
         "unsupported": "Pointing works on Windows only for now: describe where it is instead.",
+        "point_missing": "This Cody was built without what it needs to draw on the screen, so it cannot point: "
+                         "describe where it is instead. Updating Cody fixes it.",
         "need_look": "Call look first: point uses the pixels of the latest look picture.",
         "outside": "That spot is outside the latest look picture.",
         "point_failed": "The mini Cody could not be shown on this computer: describe where it is instead.",
@@ -110,7 +113,8 @@ TEXTS = {
                 "tela (\"cadê o botão de exportar?\"): a imagem entra nesta conversa. Depois chame point para mostrar "
                 "o lugar.",
         "point": "Um mini Cody voa até um ponto da tela do computador e aponta para ele, com um balão curto (só no "
-                 "Windows). x e y são pixels da última imagem do look. `text` é o balão (poucas palavras, como "
+                 "Windows). x e y são pixels da própria imagem do último look (a largura e a altura que o look informou), não "
+                 "da tela real. `text` é o balão (poucas palavras, como "
                  "\"Aqui! Clica em Exportar\"). Depois responda como sempre.",
         "set": "{kind} \"{label}\" marcado: toca às {time}.", "kind_timer": "Cronômetro", "kind_reminder": "Lembrete",
         "none": "Nenhum cronômetro rodando.", "running": "Rodando: {list}.", "item": "\"{label}\" às {time} (id {id})",
@@ -131,6 +135,8 @@ TEXTS = {
         "look_failed": "Não deu para capturar a tela neste computador.",
         "pointed": "O Cody está apontando na tela. Agora responda.",
         "unsupported": "Apontar só funciona no Windows por enquanto: descreva onde fica.",
+        "point_missing": "Este Cody foi montado sem o que precisa para desenhar na tela, então não consegue apontar: "
+                         "descreva onde fica. Atualizar o Cody resolve.",
         "need_look": "Chame look antes: o point usa os pixels da última imagem do look.",
         "outside": "Esse ponto está fora da última imagem do look.",
         "point_failed": "Não deu para mostrar o mini Cody neste computador: descreva onde fica.",
@@ -303,7 +309,7 @@ class Abilities:
         try:
             self._pointer.point(a.get("x"), a.get("y"), a.get("text"))
         except ValueError as error:
-            key = {"unsupported": "unsupported", "look": "need_look"}.get(str(error), "outside")
+            key = {"unsupported": "unsupported", "missing": "point_missing", "look": "need_look"}.get(str(error), "outside")
             return _text(self._texts[key], error=True)
         except OSError:
             return _text(self._texts["point_failed"], error=True)

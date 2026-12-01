@@ -11,7 +11,9 @@ a = Analysis(
     [str(ROOT / "packaging" / "entry.py")],
     pathex=[str(ROOT)],
     datas=[(str(ROOT / "web"), "web"), (str(ROOT / "LICENSE"), ".")],
-    hiddenimports=["pystray._win32", "cody.tray", "cody.channel", "cody.server", "cody.hooks", "cody.launcher"],
+    # cody.overlay and tkinter: the mini Cody runs as `cody-cli.exe --overlay`, which nothing imports by name
+    hiddenimports=["pystray._win32", "cody.tray", "cody.channel", "cody.server", "cody.hooks", "cody.launcher",
+                   "cody.overlay", "tkinter", "tkinter.font"],
     excludes=["numpy", "unittest", "pydoc", "test"],
     noarchive=False,
 )

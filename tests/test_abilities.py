@@ -187,6 +187,26 @@ class OverlayLayoutTest(unittest.TestCase):
             self.assertEqual(max(p[2] for p in pieces), width)
 
 
+class OverlayCommandTest(unittest.TestCase):
+    def test_a_checkout_runs_the_script_and_the_installed_app_runs_itself(self):
+        from cody.pointer import OVERLAY, overlay_command
+        self.assertEqual(overlay_command(frozen=False, executable="python"), ["python", str(OVERLAY)])
+        self.assertEqual(overlay_command(frozen=True, executable="cody-cli.exe"), ["cody-cli.exe", "--overlay"])
+
+    def test_the_installer_bundles_what_the_overlay_draws_with(self):
+        spec = (Path(__file__).resolve().parent.parent / "packaging" / "cody.spec").read_text(encoding="utf-8")
+        for name in ('"cody.overlay"', '"tkinter"'):
+            self.assertIn(name, spec)
+
+    def test_a_build_without_tkinter_says_so_instead_of_blaming_the_system(self):
+        from unittest import mock
+        pointer = Pointer(look=lambda: (b"PNG", None), start=None, path=Path("unused.json"))
+        with mock.patch("cody.pointer.sys.platform", "win32"), mock.patch("cody.pointer.importlib.util.find_spec", return_value=None):
+            with self.assertRaises(ValueError) as caught:
+                pointer.point(1, 1, "here")
+        self.assertEqual(str(caught.exception), "missing")
+
+
 if __name__ == "__main__":
     unittest.main()
 
