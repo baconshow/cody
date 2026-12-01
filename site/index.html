@@ -16,15 +16,23 @@
       unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
     @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin-ext.woff2") format("woff2"); font-display: swap;
       unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-    :root { color-scheme: dark; --bg: #000000; --panel: #181818; --panel-2: #1f1f1f; --line: #313131;
-      --ink: #ffffff; --ink-2: #9b9b9b; --accent: #ff8a3d; --ease: cubic-bezier(0.32, 0.72, 0, 1); }
+    :root { color-scheme: light; --bg: #f4efe4; --panel: #fbf8f1; --panel-2: #ffffff; --line: #e2d9c7;
+      --ink: #1f1a14; --ink-2: #6b6257; --accent: #d95a14; --button: #ff8a3d; --button-2: #ff9d5c; --on-button: #1f1a14;
+      --nav: rgba(251, 248, 241, 0.8); --head-a: #1f1a14; --head-b: #7a6f62; --glow: 0.5;
+      --ease: cubic-bezier(0.32, 0.72, 0, 1); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #1b1a18; --panel: #242321;
+      --panel-2: #2c2a28; --line: #3b3936; --ink: #f4efe4; --ink-2: #a8a094; --accent: #ff8a3d; --nav: rgba(36, 35, 33, 0.8);
+      --head-a: #ffffff; --head-b: #a8a094; --glow: 0.22; } }
+    :root[data-theme="dark"] { color-scheme: dark; --bg: #1b1a18; --panel: #242321; --panel-2: #2c2a28; --line: #3b3936;
+      --ink: #f4efe4; --ink-2: #a8a094; --accent: #ff8a3d; --nav: rgba(36, 35, 33, 0.8); --head-a: #ffffff; --head-b: #a8a094;
+      --glow: 0.22; }
     * { box-sizing: border-box; }
     html { scroll-behavior: smooth; }
-    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/24px "Varela Round", ui-rounded, system-ui, sans-serif;
+    body { margin: 0; overflow-x: hidden; transition: background-color 700ms var(--ease), color 700ms var(--ease); background: var(--bg); color: var(--ink); font: 16px/24px "Varela Round", ui-rounded, system-ui, sans-serif;
       -webkit-font-smoothing: antialiased; }
     a { color: inherit; }
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
-    .skip { position: absolute; left: 16px; top: -64px; background: var(--ink); color: #000; padding: 8px 12px; border-radius: 8px;
+    .skip { position: absolute; left: 16px; top: -64px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px;
       transition: top 400ms var(--ease); z-index: 20; }
     .skip:focus { top: 16px; }
     .wrap { max-width: 1320px; margin: 0 auto; padding-inline: 32px; }
@@ -34,8 +42,8 @@
     p { text-wrap: pretty; }
 
     nav { position: sticky; top: 24px; z-index: 10; width: max-content; max-width: calc(100% - 32px); margin: 24px auto 0;
-      display: flex; align-items: center; gap: 24px; padding: 8px 8px 8px 16px; border-radius: 9999px;
-      background: rgba(24, 24, 24, 0.8); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line); }
+      display: flex; align-items: center; gap: 16px; padding: 8px 8px 8px 16px; border-radius: 9999px;
+      background: var(--nav); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line); }
     nav .brand { display: flex; align-items: center; gap: 8px; text-decoration: none; font-size: 16px; }
     nav .brand img { width: 24px; height: 24px; border-radius: 8px; }
     nav .links { display: flex; gap: 16px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
@@ -43,16 +51,27 @@
     nav .links a:hover { color: var(--ink); }
     @media (max-width: 640px) { nav .links { display: none; } }
 
-    .button { display: inline-block; padding: 8px 16px; border-radius: 9999px; background: var(--accent); color: #000;
+    .button { display: inline-block; padding: 8px 16px; border-radius: 9999px; background: var(--button); color: var(--on-button);
       text-decoration: none; font-size: 16px; line-height: 24px; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
-    .button:hover { background: #ffa366; transform: translateY(-2px); }
+    .button:hover { background: var(--button-2); transform: translateY(-2px); }
     .button:active { transform: scale(0.98); }
     .button.small { font-size: 14px; line-height: 20px; padding: 8px 12px; }
     .button.big { padding: 12px 24px; font-size: 18px; line-height: 28px; }
 
-    .hero { padding-block: 96px 64px; text-align: center; }
+    .hero { position: relative; padding-block: 96px 64px; text-align: center; }
+    /* two soft lights drifting behind the hero, in Cody's orange */
+    .glow { position: absolute; inset: -160px 0 auto 0; height: 720px; z-index: -1; pointer-events: none; overflow: visible; }
+    .glow i { position: absolute; width: 560px; height: 560px; border-radius: 50%; filter: blur(96px); opacity: var(--glow);
+      background: #ffb37d; animation: drift 26s var(--ease) infinite alternate; }
+    .glow i:first-child { left: 4%; top: 0; }
+    .glow i:last-child { right: 2%; top: 160px; background: #ffd9a8; animation-duration: 34s; animation-direction: alternate-reverse; }
+    @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(120px, 64px) scale(1.2); } }
+    .theme { width: 36px; height: 36px; border-radius: 9999px; border: 1px solid var(--line); background: transparent; color: var(--ink);
+      font: inherit; cursor: pointer; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
+    .theme:hover { background: var(--panel-2); transform: rotate(24deg); }
+    .theme:active { transform: scale(0.94); }
     .hero h1 { max-width: 960px; margin: 0 auto; font-size: 72px; line-height: 1;
-      background: linear-gradient(90deg, #ffffff, #9b9b9b); -webkit-background-clip: text; background-clip: text; color: transparent;
+      background: linear-gradient(90deg, var(--head-a), var(--head-b)); -webkit-background-clip: text; background-clip: text; color: transparent;
       padding-bottom: 8px; }
     .hero .sub { max-width: 760px; margin: 32px auto 32px; font-size: 24px; line-height: 32px; color: var(--ink-2); }
     .hero .sub b { color: var(--ink); font-weight: 400; }
@@ -142,7 +161,8 @@
       html { scroll-behavior: auto; }
       .rise { opacity: 1; transform: none; filter: none; transition: none; }
       .tagline .w { opacity: 1; transition: none; }
-      .button, .say li { transition: none; }
+      .button, .say li, .theme, body { transition: none; }
+      .glow i { animation: none; }
     }
   </style>
 </head>
@@ -156,11 +176,13 @@
     <a href="#private">Private</a>
     <a href="#questions">Questions</a>
   </span>
+  <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
   <a class="button small" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download</a>
 </nav>
 
 <main id="main">
   <section class="hero wrap" id="top">
+    <div class="glow" aria-hidden="true"><i></i><i></i></div>
     <h1>Claude Code can build anything.<br>It just can't hear you.</h1>
     <p class="sub"><b>Hey Cody gives it ears, a voice and a face.</b> Say what you want from the couch, the kitchen or
       your phone, and the real Claude Code on your computer does it. Then it comes to get you when it is done.</p>
@@ -316,6 +338,13 @@
 
 <script>
   (function () {
+    var root = document.documentElement, key = 'cody-site-theme';
+    try { var kept = localStorage.getItem(key); if (kept === 'light' || kept === 'dark') root.dataset.theme = kept; } catch (e) { /* no storage */ }
+    document.getElementById('theme').addEventListener('click', function () {
+      var dark = root.dataset.theme ? root.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+      root.dataset.theme = dark ? 'light' : 'dark';
+      try { localStorage.setItem(key, root.dataset.theme); } catch (e) { /* no storage */ }
+    });
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var rise = document.querySelectorAll('.rise');
     var line = document.getElementById('tagline');
