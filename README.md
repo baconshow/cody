@@ -130,6 +130,11 @@ you bring a key.
 > trademarks of Anthropic, PBC. Cody is fan art. Not related to Sourcegraph's Cody either.
 
 
+## Code signing policy
+
+Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+Who signs, what gets signed and how each release is approved: [Code signing policy](docs/CODE-SIGNING.md).
+
 ## Install in three steps
 
 You need [Claude Code](https://code.claude.com), installed and signed in.
