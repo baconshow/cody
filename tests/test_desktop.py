@@ -52,6 +52,8 @@ class OpenAppTest(unittest.TestCase):
         started = []
         self.assertEqual(desktop.open_app("Task Manager", "win32", start=started.append), "task_manager")
         self.assertEqual(started, ["taskmgr.exe"])
+        self.assertEqual(desktop.open_app("remote desktop", "win32", start=started.append), "remote_desktop")
+        self.assertEqual(started[-1], "mstsc.exe")
 
     def test_macos_uses_open(self):
         calls = []

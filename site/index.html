@@ -11,6 +11,9 @@
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.png">
+  <script type="importmap">
+  { "imports": { "three": "./app/vendor/three/build/three.module.js", "three/": "./app/vendor/three/" } }
+  </script>
   <style>
     @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin.woff2") format("woff2"); font-display: swap;
       unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
@@ -118,7 +121,8 @@
     .phone { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
     .phone h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
     .phone p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
-    @media (max-width: 720px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
+    @media (max-width: 860px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
+    #harness .say li { grid-template-columns: 1fr; gap: 4px; }
 
     .tagline { padding-block: 96px; }
     .tagline p { max-width: 1120px; margin: 0 auto; font-size: clamp(30px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
@@ -183,6 +187,46 @@
     footer a { text-decoration: none; transition: color 400ms var(--ease); }
     footer a:hover { color: var(--ink); }
 
+    /* the Cody that lives in the corner, and the stage it opens: voice first, like the app */
+    .buddy { position: fixed; right: 8px; bottom: 0; z-index: 12; width: 248px; padding: 0; border: 0; background: none; cursor: pointer;
+      color: var(--ink-2); font: inherit; font-size: 12px; line-height: 16px; text-align: center;
+      transition: transform 700ms var(--ease); filter: drop-shadow(0 8px 16px var(--shadow)); }
+    .buddy:hover { transform: translateY(-4px) scale(1.04); }
+    .buddy:active { transform: scale(0.98); }
+    .cody-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .cody-3d { display: block; width: 100%; aspect-ratio: 1; }
+    .stage .cody-3d { aspect-ratio: 4 / 3; }
+    .has-3d .cody-svg { display: none; }
+    .cody-svg .head { transform-box: fill-box; transform-origin: 50% 80%; transition: transform 300ms var(--ease); }
+    .cody-svg .face { transition: transform 200ms var(--ease); }
+    .cody-svg .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5.2s infinite; }
+    .cody-svg .sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.6s var(--ease) infinite alternate; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+    @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+    @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
+    @keyframes ponder { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    .listening .cody-svg .sprout { animation-duration: 0.9s; }
+    .thinking .cody-svg { animation: ponder 1.6s var(--ease) infinite; }
+    .speaking .cody-svg { animation: hop 0.42s var(--ease) infinite; }
+    .speaking .cody-svg .eye { animation: blink 0.5s infinite; }
+    .stage { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      padding: 96px 24px 96px; background: #0b0a09; color: #f4efe4; opacity: 0; pointer-events: none; transition: opacity 500ms var(--ease); }
+    .stage.open { opacity: 1; pointer-events: auto; }
+    .stage .big { width: min(720px, 86vw, 76vh); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6)); }
+    .stage .close { position: absolute; top: 24px; right: 24px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
+      color: #f4efe4; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: background-color 500ms var(--ease); }
+    .stage .close:hover { background: #2c2a28; }
+    .stage .heard { min-height: 20px; max-width: 680px; font-size: 14px; line-height: 20px; color: #a8a094; text-align: center; }
+    .stage .said { min-height: 96px; max-width: 760px; font-size: 24px; line-height: 32px; text-align: center; text-wrap: balance; }
+    .stage .status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
+      font-size: 14px; line-height: 20px; }
+    .stage .status i { width: 8px; height: 8px; border-radius: 50%; background: #6b6257; transition: background-color 400ms var(--ease); }
+    .stage.listening .status i { background: #45aa34; }
+    .stage.thinking .status i, .stage.speaking .status i { background: #ff8a3d; }
+    .stage form { display: flex; gap: 8px; width: min(480px, 100%); }
+    .stage input { flex: 1; min-width: 0; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #1b1a18; color: #f4efe4; font: inherit; font-size: 16px; line-height: 24px; }
+    .stage .note { position: absolute; bottom: 16px; left: 24px; right: 24px; margin: 0; font-size: 12px; line-height: 16px; color: #6b6257; text-align: center; }
+    @media (max-width: 520px) { .buddy { right: 0; bottom: 0; width: 160px; } .stage .said { font-size: 20px; line-height: 28px; } }
     #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
     .rise { opacity: 0; transform: translateY(64px); filter: blur(12px);
       transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease); }
@@ -193,7 +237,8 @@
       .tagline .w { opacity: 1; transition: none; }
       .button, .say li, .theme, body { transition: none; }
       .glow i { animation: none; }
-      details { transition: none; }
+      details, .buddy, .stage { transition: none; }
+      .cody-svg, .cody-svg .eye, .cody-svg .sprout { animation: none !important; }
       .faq details:nth-child(n) { transform: none; }
     }
   </style>
@@ -205,6 +250,7 @@
   <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="32" height="32">Hey Cody</a>
   <span class="links">
     <a href="#does">What it does</a>
+    <a href="#harness">The harness</a>
     <a href="#say">Say it</a>
     <a href="#private">Private</a>
     <a href="#free">Free software</a>
@@ -221,7 +267,8 @@
     <div class="glow" aria-hidden="true"><i></i><i></i></div>
     <h1>Claude Code can build anything.<br>It just can't hear you.</h1>
     <p class="sub"><b>Hey Cody gives it ears, a voice and a face.</b> Say what you want from the couch, the kitchen or
-      your phone, and the real Claude Code on your computer does it. Then it comes to get you when it is done.</p>
+      your phone, and the real Claude Code on your computer does it. It drives the whole harness: your sessions, your
+      agents, your tools. Then it comes to get you when it is done.</p>
     <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows ↓</a>
     <p class="note">Free. macOS and Linux <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">from source</a>.</p>
     <ul class="proof" aria-label="What you do not need">
@@ -276,6 +323,26 @@
     </div>
   </section>
 
+  <section class="wrap" id="harness">
+    <div class="phone">
+      <div class="rise">
+        <span class="eyebrow">Your harness, out loud</span>
+        <h2>It runs the harness. <span>You just talk.</span></h2>
+        <p>Claude Code is a harness: sessions, subagents, tools, MCP servers, permissions. Cody sits on top of all of
+          it. It sees every session, in a terminal or in Claude Desktop's Code tab, hands a job to another one, and
+          asks you out loud before a command runs.</p>
+        <p>And it knows your Windows. "Hey Cody, open Remote Desktop." Calculator, Notepad, Files, Settings, Task
+          Manager and Remote Desktop open on the spot. Anything else goes to Claude Code, which runs the command when
+          you say yes.</p>
+      </div>
+      <ul class="say rise">
+        <li><q>Tell the payments session to run the tests.</q><span>One session hands the job to another.</span></li>
+        <li><q>Hey Cody, open Remote Desktop.</q><span>The Windows app opens on the spot.</span></li>
+        <li><q>Yes.</q><span>Claude was waiting for your permission. Now it is not.</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="wrap" id="say">
     <div class="head rise">
       <span class="eyebrow">02 / Say it</span>
@@ -285,7 +352,7 @@
     <ul class="say rise">
       <li><q>Hey Cody, start the server.</q><span>Claude finds the project, reads its port and starts it. Cody tells you it is up.</span></li>
       <li><q>Fix the typo on the login page.</q><span>Claude edits the file in your project.</span></li>
-      <li><q>Tell the payments session to run the tests.</q><span>Claude messages that other Claude Code session.</span></li>
+      <li><q>Open the calculator.</q><span>It opens. No round trip to Claude.</span></li>
       <li><q>Take a screenshot.</q><span>Your screen, on your clipboard and on your phone, without a round trip to Claude.</span></li>
       <li><q>How much usage do I have left?</q><span>Your five hour window and your week, said out loud.</span></li>
       <li><q>Remind me about the pizza in twelve minutes.</q><span>A timer that rings wherever Cody is open.</span></li>
@@ -377,6 +444,20 @@
   </section>
 </main>
 
+<button class="buddy" id="buddy" type="button" aria-haspopup="dialog" aria-label="Talk to Cody" title="Talk to Cody"></button>
+<section class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Talk to Cody" hidden>
+  <button class="close" id="stage-close" type="button">Close ×</button>
+  <button class="big" id="stage-cody" type="button" aria-label="Tap Cody and talk"></button>
+  <p class="heard" id="stage-heard"></p>
+  <p class="said" id="stage-said" aria-live="polite"></p>
+  <span class="status"><i></i><span id="stage-status">Tap Cody and talk</span></span>
+  <form id="stage-form" hidden>
+    <input id="stage-text" type="text" maxlength="300" autocomplete="off" placeholder="This browser cannot hear you. Type here." aria-label="Your question">
+  </form>
+  <p class="note">A preview. Your words go to this site's small server and to Claude for an answer, and are not stored.
+    The Cody you install never talks to this server.</p>
+</section>
+
 <footer class="wrap">
   <div class="row">
     <a href="https://github.com/baconshow/cody">Source on GitHub</a>
@@ -384,6 +465,7 @@
     <a href="https://github.com/baconshow/cody/blob/main/PRIVACY.md">Privacy</a>
     <a href="https://github.com/baconshow/cody/blob/main/SECURITY.md">Security</a>
     <a href="https://github.com/baconshow/cody/blob/main/LICENSE">MIT license</a>
+    <a href="https://github.com/baconshow/cody/blob/main/docs/CODE-SIGNING.md">Code signing policy</a>
   </div>
   <p>Unofficial fan project. Not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are
     trademarks of Anthropic, PBC. Not related to Sourcegraph's Cody.</p>
@@ -399,6 +481,121 @@
       try { localStorage.setItem(key, root.dataset.theme); } catch (e) { /* no storage */ }
     });
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // the Cody in the corner: its eyes and head follow the pointer; a tap opens the stage, where you talk and it answers
+    (function alive() {
+      var ENDPOINT = 'https://cody-live-901010425057.us-central1.run.app';
+      var DRAWING = '<svg class="cody-svg" viewBox="0 0 132 118" aria-hidden="true"><g class="head">'
+        + '<g class="sprout"><path d="M60 22 C59 14 57 9 54 5" fill="none" stroke="#4a7a2a" stroke-width="4" stroke-linecap="round"/>'
+        + '<ellipse cx="45" cy="7" rx="9" ry="4.5" fill="#45aa34" transform="rotate(-14 45 7)"/>'
+        + '<ellipse cx="64" cy="2" rx="9" ry="4.5" fill="#32952a" transform="rotate(-38 64 2)"/></g>'
+        + '<rect x="24" y="84" width="14" height="30" rx="5" fill="#d9560f"/><rect x="48" y="84" width="14" height="30" rx="5" fill="#d9560f"/>'
+        + '<rect x="72" y="84" width="14" height="30" rx="5" fill="#d9560f"/><rect x="94" y="84" width="14" height="30" rx="5" fill="#d9560f"/>'
+        + '<rect x="112" y="46" width="16" height="24" rx="6" fill="#e8601a"/>'
+        + '<rect x="10" y="20" width="108" height="72" rx="15" fill="#f0661f"/>'
+        + '<rect x="16" y="23" width="96" height="6" rx="3" fill="#f78540" opacity="0.7"/>'
+        + '<g class="face"><g class="eye"><rect x="36" y="34" width="13" height="34" rx="4" fill="#0d0c0c"/><rect x="38.5" y="38" width="4.5" height="4.5" fill="#fff"/></g>'
+        + '<g class="eye"><rect x="80" y="34" width="13" height="34" rx="4" fill="#0d0c0c"/><rect x="82.5" y="38" width="4.5" height="4.5" fill="#fff"/></g></g>'
+        + '</g></svg>';
+      var buddy = document.getElementById('buddy'), stage = document.getElementById('stage'), big = document.getElementById('stage-cody');
+      var heard = document.getElementById('stage-heard'), said = document.getElementById('stage-said'), status = document.getElementById('stage-status');
+      var form = document.getElementById('stage-form'), input = document.getElementById('stage-text');
+      buddy.insertAdjacentHTML('afterbegin', DRAWING);
+      big.innerHTML = DRAWING;
+      var bodies = [buddy.querySelector('svg'), big.querySelector('svg')];
+
+      // eyes and head turn to the pointer
+      window.addEventListener('pointermove', function (e) {
+        bodies.forEach(function (svg) {
+          var box = svg.getBoundingClientRect();
+          if (!box.width) return;
+          var dx = (e.clientX - (box.left + box.width / 2)) / window.innerWidth, dy = (e.clientY - (box.top + box.height / 2)) / window.innerHeight;
+          dx = Math.max(-1, Math.min(1, dx * 2.4)); dy = Math.max(-1, Math.min(1, dy * 2.4));
+          svg.querySelector('.face').style.transform = 'translate(' + (dx * 7).toFixed(1) + 'px,' + (dy * 5).toFixed(1) + 'px)';
+          svg.querySelector('.head').style.transform = 'rotate(' + (dx * 5).toFixed(1) + 'deg)';
+        });
+      }, { passive: true });
+
+      var Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var history = [], busy = false, hearing = null, open = false;
+      function mood(name, text) {
+        ['listening', 'thinking', 'speaking'].forEach(function (m) { stage.classList.toggle(m, m === name); buddy.classList.toggle(m, m === name); });
+        status.textContent = text;
+        document.dispatchEvent(new CustomEvent('cody-mood', { detail: name }));
+      }
+      function rest() { mood('', Recognizer ? 'Tap Cody and talk' : 'Type to Cody'); }
+      function listen() {
+        if (!open || busy || hearing || !Recognizer) return;
+        var session = new Recognizer();
+        session.lang = navigator.language || 'en-US';
+        session.interimResults = true;
+        session.onstart = function () { mood('listening', 'Listening'); };
+        session.onresult = function (e) {
+          var result = e.results[e.results.length - 1];
+          heard.textContent = result[0].transcript;
+          if (result.isFinal) ask(result[0].transcript.trim());
+        };
+        session.onerror = function (e) {
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { form.hidden = false; status.textContent = 'The microphone is blocked. Type to Cody.'; }
+        };
+        session.onend = function () { hearing = null; if (!busy && !stage.classList.contains('speaking')) rest(); };
+        hearing = session;
+        try { session.start(); } catch (error) { hearing = null; }
+      }
+      function speak(text) {
+        said.textContent = text;
+        if (!window.speechSynthesis || !open) { rest(); return; }
+        var line = new SpeechSynthesisUtterance(text);
+        line.lang = navigator.language || 'en-US';
+        line.onstart = function () { mood('speaking', 'Cody is talking'); };
+        line.onend = line.onerror = function () { rest(); listen(); };       // then it listens again: a conversation
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(line);
+      }
+      function ask(text) {
+        if (busy || !text) return;
+        busy = true;
+        if (hearing) { try { hearing.stop(); } catch (error) { /* already stopped */ } }
+        heard.textContent = text; said.textContent = '';
+        mood('thinking', 'Thinking');
+        fetch(ENDPOINT + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text: text, history: history.slice(-6) }) })
+          .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body }; }); })
+          .then(function (result) {
+            var answer = result.ok ? result.body.text : (result.body.error || 'Cody is asleep right now. Try again in a while.');
+            if (result.ok) history.push({ role: 'user', text: text }, { role: 'assistant', text: answer });
+            busy = false;
+            speak(answer);
+          })
+          .catch(function () { busy = false; said.textContent = 'Cody could not be reached. Check your connection and try again.'; rest(); });
+      }
+      function show(on) {
+        open = on;
+        if (on) {
+          stage.hidden = false; form.hidden = Boolean(Recognizer);
+          requestAnimationFrame(function () { stage.classList.add('open'); });
+          document.dispatchEvent(new CustomEvent('cody-stage', { detail: true }));
+          if (!said.textContent) said.textContent = 'Hi, I am Cody. Ask me what I can do with your Claude Code.';
+          rest(); listen();                                  // the tap that opened it lets the microphone start
+          (Recognizer ? big : input).focus();
+        } else {
+          stage.classList.remove('open');
+          document.dispatchEvent(new CustomEvent('cody-stage', { detail: false }));
+          if (hearing) { try { hearing.abort(); } catch (error) { /* already stopped */ } }
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          setTimeout(function () { if (!open) stage.hidden = true; }, 500);
+          rest(); buddy.focus();
+        }
+      }
+      buddy.addEventListener('click', function () { show(true); });
+      big.addEventListener('click', function () {
+        if (stage.classList.contains('speaking') && window.speechSynthesis) { window.speechSynthesis.cancel(); return; }
+        listen();
+      });
+      document.getElementById('stage-close').addEventListener('click', function () { show(false); });
+      stage.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
+      form.addEventListener('submit', function (e) { e.preventDefault(); var text = input.value.trim(); input.value = ''; ask(text); });
+    })();
 
     // the background: a quiet grid of little asterisks; the ones near the pointer grow, warm up and turn
     (function field() {
@@ -491,6 +688,65 @@
     window.addEventListener('resize', ask, { passive: true });
     light();
   })();
+</script>
+<script type="module">
+  // the real Cody: the same 3D figure and the same animator as the app, over nothing. The drawing stays until it is
+  // ready, and for good where WebGL is missing.
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOOD = { listening: 'listening', thinking: 'thinking', speaking: 'talking' };
+  const hosts = { corner: document.getElementById('buddy'), stage: document.getElementById('stage-cody') };
+  const faces = {};
+  let staged = false, mood = '', frame = 0;
+
+  async function face(name, modules) {
+    const host = hosts[name];
+    const canvas = document.createElement('canvas');
+    canvas.className = 'cody-3d';
+    host.appendChild(canvas);
+    const scene = modules.createScene3d(canvas, { bare: true });
+    const animator = modules.createAnimator({ quiet: still, mood: 'happy' });
+    faces[name] = { host, canvas, scene, animator, width: 0, height: 0 };
+    host.classList.add('has-3d');
+  }
+
+  function draw(time) {
+    frame = 0;
+    const f = faces[staged ? 'stage' : 'corner'];
+    if (f && !document.hidden) {
+      const box = f.canvas.getBoundingClientRect();
+      if (box.width > 1) {
+        if (box.width !== f.width || box.height !== f.height) {
+          f.scene.measure(box.width, box.height, window.devicePixelRatio || 1);
+          f.width = box.width; f.height = box.height;
+        }
+        f.animator.setMood(MOOD[mood] || (staged ? 'happy' : 'listening'));
+        f.scene.draw(f.animator.step(time / 1000));
+      }
+    }
+    if (!document.hidden) frame = requestAnimationFrame(draw);
+  }
+  const run = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(draw); };
+
+  window.addEventListener('pointermove', (e) => {
+    const f = faces[staged ? 'stage' : 'corner'];
+    if (!f) return;
+    const box = f.canvas.getBoundingClientRect();
+    const reach = Math.max(window.innerWidth, window.innerHeight) / 2;
+    f.animator.lookAt((e.clientX - (box.left + box.width / 2)) / reach, (e.clientY - (box.top + box.height * 0.45)) / reach, performance.now() / 1000);
+  }, { passive: true });
+  document.addEventListener('cody-mood', (e) => { mood = e.detail; });
+  document.addEventListener('visibilitychange', run);
+
+  try {
+    const [{ createScene3d }, { createAnimator }] = await Promise.all([import('./app/js/scene3d.js'), import('./app/js/animator.js')]);
+    const modules = { createScene3d, createAnimator };
+    await face('corner', modules);
+    document.addEventListener('cody-stage', async (e) => {
+      staged = e.detail;
+      if (staged && !faces.stage) { try { await face('stage', modules); } catch (error) { /* the drawing stays */ } }
+    });
+    run();
+  } catch (error) { /* no WebGL, or the files did not load: the drawing stays */ }
 </script>
 </body>
 </html>

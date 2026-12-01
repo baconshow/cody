@@ -2,7 +2,8 @@
 
   copy_image(png) → bool          the screenshot onto the clipboard, ready to paste (Windows)
   save_screenshot(png, folder)    a PNG file Claude can hand to another session; only the latest few are kept
-  open_app(name) → what opened    a few everyday apps by name: calculator, paint, notepad, files, settings, task manager
+  open_app(name) → what opened    a few everyday apps by name: calculator, paint, notepad, files, settings, task manager,
+                                  remote desktop
   png_to_dib(png) → bytes         pure: the PNG Cody encodes (cody/screen.py) as a bottom-up 32-bit bitmap
 
 The clipboard gets two copies of the picture: PNG (what browsers, chat apps and Office paste) and a bitmap (what Paint
@@ -32,6 +33,7 @@ APPS = {
     "files": ("explorer.exe", "Finder"),
     "settings": ("ms-settings:", "System Settings"),
     "task_manager": ("taskmgr.exe", "Activity Monitor"),
+    "remote_desktop": ("mstsc.exe", None),
 }
 
 
