@@ -25,7 +25,7 @@ class HungCodyTest(unittest.TestCase):
 
     def test_ends_only_a_process_with_our_name(self):
         with mock.patch.object(tray.sys, "platform", "win32"), mock.patch.object(tray.sys, "frozen", True, create=True), \
-                mock.patch.object(tray.sys, "executable", r"C:\Programs\Cody\Cody.exe"):
+                mock.patch.object(tray.sys, "executable", "/Programs/Cody/Cody.exe"):
             run, calls = self.fake('"Cody.exe","4242","Console","1","90.000 K"')
             self.assertTrue(tray.end_hung_cody(7420, run=run))
             self.assertEqual(calls[-1], "taskkill")
