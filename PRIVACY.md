@@ -3,8 +3,10 @@
 Short version: **Cody collects nothing.** It has no server of its own, no account, no analytics and no tracking.
 Everything Cody keeps, it keeps on your computer, and nothing is sent to its author.
 
-The only things that leave your computer go to services you chose yourself: your own Claude Code, your browser's
-speech recognition, and ElevenLabs if you bring your own key. Each one is in the table below, with when it happens.
+What you say goes to your own Claude Code, running on your own Claude subscription: your plan, your account. Cody
+is not a service in front of it and has no Claude of its own. Besides that, only two things can leave your computer,
+and both are services you chose: your browser's speech recognition, and ElevenLabs if you bring your own key. Each one
+is in the table below, with when it happens.
 
 Kept on your computer: timers, memory, custom scenes, hook events (time, kind and the first characters of a session id),
 settings, the ElevenLabs key, screenshots (in memory and on the clipboard; the latest five as files, only when Claude was asked to hand one on), the latest 50 pictures sent with the clip. From Claude Code's transcripts
