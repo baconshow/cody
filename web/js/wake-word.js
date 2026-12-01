@@ -1,6 +1,6 @@
 // wake-word.js — the wake word for voice commands: while the page is visible, the phone keeps listening and, when
-// it hears "Cody" (or "Claude", or one of the many things recognition writes instead: "Kodi", "Cory", "códi"...),
-// what comes after it is the command. If only the word was said, the face stays listening and the next sentence is
+// it hears "Hey Cody" (or "Cody", "Claude", or one of the many things recognition writes instead: "Kodi", "Cory",
+// "códi", and after "hey" also "code" or "cold"), what comes after it is the command. If only the word was said, the face stays listening and the next sentence is
 // the command. After an answer the microphone may stay open for a while (open): what is said then is the command,
 // with no word needed, so a conversation does not start with "Cody" every time. It is the same speech recognition as
 // holding the face (in Chrome on Android, Google's service); it stops by itself after a silence and starts again,
@@ -33,10 +33,24 @@ const NAMES = Object.freeze({
   'pt-BR': ['cody', 'kody', 'codi', 'kodi', 'codie', 'cory', 'cori', 'kori', 'coudi', 'claude', 'claud', 'claudi', 'claudio',
     'cloud', 'clode', 'clodi', 'clovis'],
 });
+// "Hey Cody": after a greeting the name is certain enough to accept what recognition writes when it misses it
+// ("hey code", "ei cold"). Alone, those are words people say all day, so they wake nothing.
+const HEY = Object.freeze({
+  en: ['hey', 'hay', 'hei', 'hi', 'ok', 'okay', 'yo'],
+  'pt-BR': ['hey', 'hei', 'ei', 'ey', 'rei', 'oi', 'ok', 'okay', 'okei', 'e ai'],
+});
+const NEAR = Object.freeze({
+  en: ['code', 'codes', 'coded', 'cold', 'coat', 'coda', 'cote', 'kobe', 'cozy', 'gaudy'],
+  'pt-BR': ['code', 'cold', 'coda', 'codigo', 'cote', 'kobe', 'corde', 'cod', 'kod', 'cory', 'gode'],
+});
 const QUIET = new Set(['no-speech', 'aborted']);          // not trouble: nobody spoke, or it was stopped on purpose
 const DENIED = new Set(['not-allowed', 'service-not-allowed']);
-const word = (names) => new RegExp(`\\b(${names.join('|')})\\b[\\s,.!?:;-]*`, 'i');
-const WORD = Object.freeze({ en: word(NAMES.en), 'pt-BR': word(NAMES['pt-BR']) });
+const END = String.raw`\b[\s,.!?:;-]*`;
+const group = (words) => `(?:${words.join('|').replace(/ /g, String.raw`\s+`)})`;
+// the greeting with a name or a near miss, or the name alone
+const word = (lang) => new RegExp(
+  String.raw`\b${group(HEY[lang])}[\s,]+${group([...NAMES[lang], ...NEAR[lang]])}${END}|\b${group(NAMES[lang])}${END}`, 'i');
+const WORD = Object.freeze({ en: word('en'), 'pt-BR': word('pt-BR') });
 
 // the text without accents, letter for letter (the same length, so a place in one is the same place in the other)
 const plain = (text) => text.replace(/[^\u0000-\u007f]/g, (ch) => ch.normalize('NFD')[0]);
