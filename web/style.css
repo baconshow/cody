@@ -111,7 +111,8 @@ body.with-gallery { overflow-y: auto; }
    the face is held). Amber: it cannot hear, and the words say why. A tap switches listening on and off. Quiet on
    purpose: a small dot with a soft glow, a gentle breath when taking a command (it sits beside the face all day) */
 .wake {
-  right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  /* a small window pulls it into the corner, off the figure's legs: the gap follows the window, up to 20px */
+  right: max(min(20px, 2.5vmin), env(safe-area-inset-right)); bottom: max(min(20px, 2.5vmin), env(safe-area-inset-bottom));
   padding-left: 12px; color: var(--panel-ink-2);
 }
 .wake::before {
