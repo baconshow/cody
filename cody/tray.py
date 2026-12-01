@@ -11,8 +11,11 @@ from __future__ import annotations
 
 import logging
 import logging.handlers
+import os
+import subprocess
 import sys
 import threading
+import time
 import webbrowser
 from pathlib import Path
 
@@ -44,6 +47,50 @@ def title(config: dict, running: bool | None = None) -> str:
     text = labels(config["language"])
     on = launcher.voice_session_running() if running is None else running
     return f"Cody · {text['voice_on'] if on else text['voice_off']}"
+
+
+def answers(url: str, timeout: float = 4.0) -> bool:
+    """True when the Cody at `url` serves its page (a hung one accepts nothing, or never answers)."""
+    import urllib.request
+    try:
+        with urllib.request.urlopen(url, timeout=timeout) as response:
+            return response.status == 200
+    except OSError:
+        return False
+
+
+def port_owner(port: int, run=subprocess.run) -> int | None:
+    """The process listening on 127.0.0.1:port, from netstat (Windows only)."""
+    try:
+        out = run(["netstat", "-ano", "-p", "TCP"], capture_output=True, text=True, timeout=10,
+                  creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0)).stdout
+    except (OSError, subprocess.SubprocessError):
+        return None
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 5 and parts[1] == f"127.0.0.1:{port}" and parts[3] == "LISTENING" and parts[4].isdigit():
+            return int(parts[4])
+    return None
+
+
+def end_hung_cody(port: int, run=subprocess.run, owner=port_owner) -> bool:
+    """Ends the Cody that holds the port but no longer answers. Only a process with this program's own name
+    (Cody.exe in the installed app) is ended: anything else on the port is left alone."""
+    if sys.platform != "win32" or not getattr(sys, "frozen", False):
+        return False
+    pid = owner(port, run=run)
+    if not pid or pid == os.getpid():
+        return False
+    flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
+    try:
+        listing = run(["tasklist", "/FI", f"PID eq {pid}", "/FO", "CSV", "/NH"], capture_output=True, text=True,
+                      timeout=10, creationflags=flags).stdout
+        if f'"{Path(sys.executable).name.casefold()}"' not in listing.casefold():
+            return False
+        return run(["taskkill", "/PID", str(pid), "/F"], capture_output=True, timeout=10,
+                   creationflags=flags).returncode == 0
+    except (OSError, subprocess.SubprocessError):
+        return False
 
 
 def start_voice(config: dict, opener=launcher.open_voice_window) -> str | None:
@@ -113,11 +160,18 @@ def main(argv: list[str] | None = None) -> int:
         LOG.info("%s", note)
     try:
         app, server = start(config)
-    except OSError:                       # another Cody holds the port: show that one instead of failing silently
-        LOG.info("%s", labels(config["language"])["busy"])
-        if not background:
-            webbrowser.open(page(config))
-        return 0
+    except OSError:                       # another Cody holds the port: show that one, or replace it if it hung
+        if answers(page(config)):
+            LOG.info("%s", labels(config["language"])["busy"])
+            if not background:
+                webbrowser.open(page(config))
+            return 0
+        LOG.warning("the Cody on port %s does not answer: ending it", config["port"])
+        if not end_hung_cody(config["port"]):
+            LOG.error("port %s is held by something that does not answer", config["port"])
+            return 1
+        time.sleep(1)
+        app, server = start(config)
     threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.5}, daemon=True).start()
     LOG.info("Cody is up at %s", page(config))
     if not background:
