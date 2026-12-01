@@ -27,7 +27,7 @@
     .skip { position: absolute; left: 16px; top: -64px; background: var(--ink); color: #000; padding: 8px 12px; border-radius: 8px;
       transition: top 400ms var(--ease); z-index: 20; }
     .skip:focus { top: 16px; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding-inline: 24px; }
+    .wrap { max-width: 1320px; margin: 0 auto; padding-inline: 32px; }
     section { padding-block: 96px; }
     h1, h2, h3, p { margin: 0; font-weight: 400; }
     h1, h2 { text-wrap: balance; }
@@ -51,33 +51,34 @@
     .button.big { padding: 12px 24px; font-size: 18px; line-height: 28px; }
 
     .hero { padding-block: 96px 64px; text-align: center; }
-    .hero h1 { max-width: 680px; margin: 0 auto; font-size: 60px; line-height: 1;
+    .hero h1 { max-width: 960px; margin: 0 auto; font-size: 72px; line-height: 1;
       background: linear-gradient(90deg, #ffffff, #9b9b9b); -webkit-background-clip: text; background-clip: text; color: transparent;
       padding-bottom: 8px; }
-    .hero .sub { max-width: 680px; margin: 24px auto 32px; font-size: 20px; line-height: 28px; color: var(--ink-2); }
+    .hero .sub { max-width: 760px; margin: 32px auto 32px; font-size: 24px; line-height: 32px; color: var(--ink-2); }
     .hero .sub b { color: var(--ink); font-weight: 400; }
     .hero .note { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
     .proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 32px auto 0; padding: 0; list-style: none; }
     .proof li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 9999px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px; margin: 64px auto 0; }
+    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 880px; margin: 64px auto 0; }
     .shots img, .card img, .phone img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
     .caption { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--ink-2); text-align: center; }
     @media (max-width: 720px) { .hero h1 { font-size: 36px; line-height: 40px; } .shots { grid-template-columns: 1fr; } section { padding-block: 64px; } }
 
     .turn { text-align: center; }
-    .turn p { max-width: 680px; margin: 0 auto; font-size: 24px; line-height: 32px; color: var(--ink-2); }
-    .turn p + p { margin-top: 16px; color: var(--ink); font-size: 30px; line-height: 36px; }
+    .turn p { max-width: 960px; margin: 0 auto; font-size: 30px; line-height: 36px; color: var(--ink-2); }
+    .turn p + p { margin-top: 16px; color: var(--ink); font-size: 48px; line-height: 1.1; }
 
-    .head { max-width: 680px; margin-bottom: 48px; }
-    .head h2 { font-size: 36px; line-height: 40px; }
-    .head p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
+    .head { max-width: 880px; margin-bottom: 48px; }
+    .head h2 { font-size: 48px; line-height: 1.1; }
+    .head p { margin-top: 16px; font-size: 20px; line-height: 28px; color: var(--ink-2); }
 
-    .cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
     .card { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 8px 8px 24px; }
     .card h3 { margin: 24px 16px 8px; font-size: 24px; line-height: 32px; }
     .card h3 span { color: var(--accent); }
     .card p { margin: 0 16px; color: var(--ink-2); }
-    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+    @media (max-width: 1100px) { .cards { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } .head h2 { font-size: 36px; line-height: 40px; } .turn p { font-size: 24px; line-height: 32px; } .turn p + p { font-size: 30px; line-height: 36px; } .hero .sub { font-size: 20px; line-height: 28px; } .wrap { padding-inline: 24px; } }
 
     .say { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
     .say li { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding: 16px 24px;
@@ -89,17 +90,17 @@
     @media (max-width: 720px) { .say li { grid-template-columns: 1fr; gap: 4px; } }
 
     .phone { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-    .phone h2 { font-size: 36px; line-height: 40px; }
+    .phone h2 { font-size: 48px; line-height: 1.1; }
     .phone p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
     @media (max-width: 720px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
 
     .tagline { padding-block: 96px; }
-    .tagline p { max-width: 880px; margin: 0 auto; font-size: 48px; line-height: 1.1; text-align: center; text-wrap: balance; }
+    .tagline p { max-width: 1080px; margin: 0 auto; font-size: 60px; line-height: 1.1; text-align: center; text-wrap: balance; }
     .tagline .w { opacity: 0.28; transition: opacity 700ms var(--ease); }
     .tagline .w.on { opacity: 1; }
     @media (max-width: 720px) { .tagline p { font-size: 30px; line-height: 36px; } }
 
-    .bill { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+    .bill { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
     .bill div { padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
     .bill h3 { font-size: 20px; line-height: 28px; color: var(--accent); }
     .bill p { margin-top: 8px; color: var(--ink-2); }
@@ -112,7 +113,12 @@
     .steps b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
     @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
 
-    .faq { max-width: 760px; }
+    .faq { max-width: 880px; }
+    .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
+    .extra div { padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink-2); }
+    .extra b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
+    .extra small { display: block; margin-bottom: 8px; font-size: 12px; line-height: 16px; color: var(--accent); }
+    @media (max-width: 720px) { .extra { grid-template-columns: 1fr; } }
     details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); margin-bottom: 12px; }
     summary { padding: 16px 24px; cursor: pointer; font-size: 18px; line-height: 28px; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
     summary::-webkit-details-marker { display: none; }
@@ -121,7 +127,7 @@
     details p { padding: 0 24px 24px; color: var(--ink-2); }
 
     .end { text-align: center; }
-    .end h2 { max-width: 680px; margin: 0 auto 32px; font-size: 48px; line-height: 1; }
+    .end h2 { max-width: 880px; margin: 0 auto 32px; font-size: 60px; line-height: 1; }
     @media (max-width: 720px) { .end h2 { font-size: 36px; line-height: 40px; } }
 
     footer { padding-block: 48px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; line-height: 20px; }
@@ -163,7 +169,7 @@
     <ul class="proof" aria-label="What you do not need">
       <li>Open source, MIT</li>
       <li>No API key</li>
-      <li>No tokens to pay</li>
+      <li>Light on tokens</li>
       <li>Nothing leaves your computer</li>
     </ul>
     <div class="shots rise">
@@ -251,8 +257,10 @@
       <p>Other assistants sell you a plan and route your words through their cloud. Cody has no cloud.</p>
     </div>
     <div class="bill rise">
-      <div><h3>No tokens</h3><p>Cody runs on the Claude plan you already have.</p></div>
-      <div><h3>No key</h3><p>Nothing to paste. Nothing to rotate.</p></div>
+      <div><h3>No new bill</h3><p>Cody runs on the Claude plan you already have. No Cody account, no Cody plan.</p></div>
+      <div><h3>Light on tokens</h3><p>Watching costs zero: Cody reads the events Claude Code already writes. A screenshot or a usage check is answered on the spot and never reaches Claude.</p></div>
+      <div><h3>No key needed</h3><p>Nothing to paste to get started. Cody talks with its own sounds or your device's voice.</p></div>
+      <div><h3>Your key, if you want one</h3><p>Want a studio voice? Bring your own ElevenLabs key. It is saved on your computer and used from there.</p></div>
       <div><h3>No cloud</h3><p>Your voice, your code and your memory stay on your computer. There is nothing for us to see.</p></div>
       <div><h3>No lock</h3><p>MIT license. Read every line.</p></div>
     </div>
@@ -266,13 +274,18 @@
     <ol class="steps rise">
       <li><b>Download</b>Open CodySetup.exe. Cody lands in your Start menu and your tray.</li>
       <li><b>Open Cody</b>The first run opens the voice session and walks you through the microphone.</li>
-      <li><b>Say "Hey Cody"</b>Then scan the QR codes if you want it on your phone.</li>
+      <li><b>Say "Hey Cody"</b>That is all. The two extras below are yours to add, or not.</li>
     </ol>
+    <div class="extra rise">
+      <div><small>Optional</small><b>A studio voice</b>Create an <a href="https://elevenlabs.io">ElevenLabs</a> account, copy your key and paste it in Settings, under Voice. Press Test to hear it.</div>
+      <div><small>Optional</small><b>Cody on your phone</b>Create a free <a href="https://tailscale.com">Tailscale</a> account. One button in Settings sets up your private network and shows the QR codes to scan.</div>
+    </div>
   </section>
 
   <section class="wrap" id="questions">
     <div class="head rise"><h2>Questions.</h2></div>
     <div class="faq rise">
+      <details><summary>Does Cody burn my tokens?</summary><p>Watching Claude Code costs nothing. What you say to Cody counts on your Claude plan the same as if you had typed it. Screenshots and usage checks never reach Claude.</p></details>
       <details><summary>Do I need a Claude plan?</summary><p>Yes. Cody drives Claude Code, so you need Claude Code installed and signed in. Cody adds no cost on top.</p></details>
       <details><summary>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is made for Claude Code only.</p></details>
       <details><summary>Does it work on a Mac?</summary><p>From source today, on macOS and Linux. The installer is for Windows.</p></details>
