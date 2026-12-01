@@ -41,6 +41,9 @@
 Most AI companions are a chat window in a costume. Cody is the other way around: the costume is on the outside, and
 inside is Claude Code itself, the same agent that edits your files, runs your tests and ships your work.
 
+**Is Cody a chatbot?** No. Cody is not an AI of its own. It carries your voice to the Claude Code session already on
+your computer: your own Claude Code, on your own Claude subscription. You bring no API key and open no new account.
+
 - **It sees.** Every Claude Code session on your computer, live, in a terminal or in the Claude Desktop app's Code
   tab. Claude searches: Cody grabs a magnifier. Claude writes code: Cody types on a tiny keyboard. Something fails: a
   bug crawls in and the DEBUG MODE sign lights up.
