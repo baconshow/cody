@@ -184,40 +184,45 @@
     footer a { text-decoration: none; transition: color 400ms var(--ease); }
     footer a:hover { color: var(--ink); }
 
-    .ask { position: fixed; right: 24px; bottom: 24px; z-index: 12; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 8px;
-      border: 1px solid var(--line); border-radius: 9999px; background: var(--nav); color: var(--ink); font: inherit; font-size: 16px; line-height: 24px;
-      cursor: pointer; backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 8px 32px var(--shadow);
-      transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
-    .ask:hover { transform: translateY(-2px); background: var(--panel-2); }
-    .ask:active { transform: scale(0.98); }
-    .ask img { width: 32px; height: 32px; border-radius: 8px; }
-    .talk { position: fixed; right: 24px; bottom: 88px; z-index: 12; display: flex; flex-direction: column; width: 384px; max-width: calc(100vw - 32px);
-      height: 560px; max-height: calc(100vh - 120px); border: 1px solid var(--line); border-radius: 32px; background: var(--panel); overflow: hidden;
-      box-shadow: 0 8px 32px var(--shadow); opacity: 0; transform: translateY(24px) scale(0.98); pointer-events: none;
-      transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
-    .talk.open { opacity: 1; transform: none; pointer-events: auto; }
-    .talk header { display: flex; align-items: center; gap: 12px; padding: 16px; border-bottom: 1px solid var(--line); }
-    .talk header img { width: 40px; height: 40px; border-radius: 12px; }
-    .talk header b { display: block; font-weight: 400; font-size: 18px; line-height: 24px; }
-    .talk header small { display: block; font-size: 12px; line-height: 16px; color: var(--ink-2); }
-    .talk header button { margin-left: auto; }
-    .talk .log { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
-    .talk .log p { max-width: 86%; padding: 8px 12px; border-radius: 16px; font-size: 16px; line-height: 24px; overflow-wrap: anywhere; }
-    .talk .log .cody { align-self: flex-start; background: var(--panel-2); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
-    .talk .log .you { align-self: flex-end; background: var(--button); color: var(--on-button); border-bottom-right-radius: 4px; }
-    .talk .log .wait { color: var(--ink-2); }
-    .talk .note { padding: 0 16px 8px; font-size: 12px; line-height: 16px; color: var(--ink-2); }
-    .talk form { display: flex; gap: 8px; padding: 12px; border-top: 1px solid var(--line); }
-    .talk input { flex: 1; min-width: 0; padding: 8px 16px; border: 1px solid var(--line); border-radius: 9999px; background: var(--bg); color: var(--ink);
-      font: inherit; font-size: 16px; line-height: 24px; }
-    .talk .round { flex: none; width: 40px; height: 40px; border-radius: 9999px; border: 1px solid var(--line); background: transparent; color: var(--ink);
-      font: inherit; cursor: pointer; transition: background-color 500ms var(--ease), transform 500ms var(--ease); }
-    .talk .round:hover { background: var(--panel-2); }
-    .talk .round:active { transform: scale(0.94); }
-    .talk .round.send { background: var(--button); color: var(--on-button); border-color: transparent; }
-    .talk .round.on { background: var(--accent); color: var(--bg); border-color: transparent; }
-    .talk .round:disabled { opacity: 0.4; cursor: default; }
-    @media (max-width: 520px) { .ask { right: 16px; bottom: 16px; } .talk { right: 16px; bottom: 80px; } }
+    /* the Cody that lives in the corner, and the stage it opens: voice first, like the app */
+    .buddy { position: fixed; right: 24px; bottom: 16px; z-index: 12; width: 136px; padding: 0; border: 0; background: none; cursor: pointer;
+      color: var(--ink-2); font: inherit; font-size: 12px; line-height: 16px; text-align: center;
+      transition: transform 700ms var(--ease); filter: drop-shadow(0 8px 16px var(--shadow)); }
+    .buddy:hover { transform: translateY(-4px) scale(1.04); }
+    .buddy:active { transform: scale(0.98); }
+    .buddy span { display: block; margin-top: 4px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 9999px; background: var(--nav);
+      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); }
+    .cody-svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .cody-svg .head { transform-box: fill-box; transform-origin: 50% 80%; transition: transform 300ms var(--ease); }
+    .cody-svg .face { transition: transform 200ms var(--ease); }
+    .cody-svg .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5.2s infinite; }
+    .cody-svg .sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.6s var(--ease) infinite alternate; }
+    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
+    @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
+    @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
+    @keyframes ponder { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+    .listening .cody-svg .sprout { animation-duration: 0.9s; }
+    .thinking .cody-svg { animation: ponder 1.6s var(--ease) infinite; }
+    .speaking .cody-svg { animation: hop 0.42s var(--ease) infinite; }
+    .speaking .cody-svg .eye { animation: blink 0.5s infinite; }
+    .stage { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
+      padding: 96px 24px 96px; background: #0b0a09; color: #f4efe4; opacity: 0; pointer-events: none; transition: opacity 500ms var(--ease); }
+    .stage.open { opacity: 1; pointer-events: auto; }
+    .stage .big { width: min(560px, 72vw, 60vh); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6)); }
+    .stage .close { position: absolute; top: 24px; right: 24px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
+      color: #f4efe4; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: background-color 500ms var(--ease); }
+    .stage .close:hover { background: #2c2a28; }
+    .stage .heard { min-height: 20px; max-width: 680px; font-size: 14px; line-height: 20px; color: #a8a094; text-align: center; }
+    .stage .said { min-height: 96px; max-width: 760px; font-size: 24px; line-height: 32px; text-align: center; text-wrap: balance; }
+    .stage .status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
+      font-size: 14px; line-height: 20px; }
+    .stage .status i { width: 8px; height: 8px; border-radius: 50%; background: #6b6257; transition: background-color 400ms var(--ease); }
+    .stage.listening .status i { background: #45aa34; }
+    .stage.thinking .status i, .stage.speaking .status i { background: #ff8a3d; }
+    .stage form { display: flex; gap: 8px; width: min(480px, 100%); }
+    .stage input { flex: 1; min-width: 0; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #1b1a18; color: #f4efe4; font: inherit; font-size: 16px; line-height: 24px; }
+    .stage .note { position: absolute; bottom: 16px; left: 24px; right: 24px; margin: 0; font-size: 12px; line-height: 16px; color: #6b6257; text-align: center; }
+    @media (max-width: 520px) { .buddy { right: 12px; bottom: 12px; width: 104px; } .stage .said { font-size: 20px; line-height: 28px; } }
     #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
     .rise { opacity: 0; transform: translateY(64px); filter: blur(12px);
       transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease); }
@@ -228,7 +233,8 @@
       .tagline .w { opacity: 1; transition: none; }
       .button, .say li, .theme, body { transition: none; }
       .glow i { animation: none; }
-      details, .ask, .talk { transition: none; }
+      details, .buddy, .stage { transition: none; }
+      .cody-svg, .cody-svg .eye, .cody-svg .sprout { animation: none !important; }
       .faq details:nth-child(n) { transform: none; }
     }
   </style>
@@ -434,18 +440,18 @@
   </section>
 </main>
 
-<button class="ask" id="ask" type="button" aria-expanded="false" aria-controls="talk"><img src="icon.png" alt="" width="32" height="32">Ask Cody ↗</button>
-<section class="talk" id="talk" aria-label="Ask Cody" hidden>
-  <header><img src="icon.png" alt="" width="40" height="40"><div><b>Cody</b><small>A preview. The real one lives on your computer.</small></div>
-    <button class="round" id="talk-close" type="button" aria-label="Close">×</button></header>
-  <div class="log" id="talk-log" aria-live="polite"></div>
-  <p class="note">Your question goes to this site's small server and to Claude for an answer. It is not stored. The
-    Cody you install never talks to this server.</p>
-  <form id="talk-form">
-    <button class="round" id="talk-mic" type="button" aria-label="Speak your question" hidden>●</button>
-    <input id="talk-text" type="text" maxlength="300" autocomplete="off" placeholder="What can you do?" aria-label="Your question" required>
-    <button class="round send" id="talk-send" type="submit" aria-label="Send">↑</button>
+<button class="buddy" id="buddy" type="button" aria-haspopup="dialog" aria-label="Talk to Cody"><span>Talk to me</span></button>
+<section class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Talk to Cody" hidden>
+  <button class="close" id="stage-close" type="button">Close ×</button>
+  <button class="big" id="stage-cody" type="button" aria-label="Tap Cody and talk"></button>
+  <p class="heard" id="stage-heard"></p>
+  <p class="said" id="stage-said" aria-live="polite"></p>
+  <span class="status"><i></i><span id="stage-status">Tap Cody and talk</span></span>
+  <form id="stage-form" hidden>
+    <input id="stage-text" type="text" maxlength="300" autocomplete="off" placeholder="This browser cannot hear you. Type here." aria-label="Your question">
   </form>
+  <p class="note">A preview. Your words go to this site's small server and to Claude for an answer, and are not stored.
+    The Cody you install never talks to this server.</p>
 </section>
 
 <footer class="wrap">
@@ -471,62 +477,116 @@
     });
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Ask Cody: a small chat with the Cody that lives on this site's server
-    (function talk() {
+    // the Cody in the corner: its eyes and head follow the pointer; a tap opens the stage, where you talk and it answers
+    (function alive() {
       var ENDPOINT = 'https://cody-live-901010425057.us-central1.run.app';
-      var button = document.getElementById('ask'), panel = document.getElementById('talk'), log = document.getElementById('talk-log');
-      var form = document.getElementById('talk-form'), input = document.getElementById('talk-text'), send = document.getElementById('talk-send');
-      var mic = document.getElementById('talk-mic'), history = [], busy = false, spoke = false;
-      function say(text, who) {
-        var line = document.createElement('p');
-        line.className = who; line.textContent = text;
-        log.appendChild(line); log.scrollTop = log.scrollHeight;
-        return line;
+      var DRAWING = '<svg class="cody-svg" viewBox="0 0 132 118" aria-hidden="true"><g class="head">'
+        + '<g class="sprout"><path d="M60 22 C59 14 57 9 54 5" fill="none" stroke="#4a7a2a" stroke-width="4" stroke-linecap="round"/>'
+        + '<ellipse cx="45" cy="7" rx="9" ry="4.5" fill="#45aa34" transform="rotate(-14 45 7)"/>'
+        + '<ellipse cx="64" cy="2" rx="9" ry="4.5" fill="#32952a" transform="rotate(-38 64 2)"/></g>'
+        + '<rect x="24" y="84" width="14" height="30" rx="5" fill="#d9560f"/><rect x="48" y="84" width="14" height="30" rx="5" fill="#d9560f"/>'
+        + '<rect x="72" y="84" width="14" height="30" rx="5" fill="#d9560f"/><rect x="94" y="84" width="14" height="30" rx="5" fill="#d9560f"/>'
+        + '<rect x="112" y="46" width="16" height="24" rx="6" fill="#e8601a"/>'
+        + '<rect x="10" y="20" width="108" height="72" rx="15" fill="#f0661f"/>'
+        + '<rect x="16" y="23" width="96" height="6" rx="3" fill="#f78540" opacity="0.7"/>'
+        + '<g class="face"><g class="eye"><rect x="36" y="34" width="13" height="34" rx="4" fill="#0d0c0c"/><rect x="38.5" y="38" width="4.5" height="4.5" fill="#fff"/></g>'
+        + '<g class="eye"><rect x="80" y="34" width="13" height="34" rx="4" fill="#0d0c0c"/><rect x="82.5" y="38" width="4.5" height="4.5" fill="#fff"/></g></g>'
+        + '</g></svg>';
+      var buddy = document.getElementById('buddy'), stage = document.getElementById('stage'), big = document.getElementById('stage-cody');
+      var heard = document.getElementById('stage-heard'), said = document.getElementById('stage-said'), status = document.getElementById('stage-status');
+      var form = document.getElementById('stage-form'), input = document.getElementById('stage-text');
+      buddy.insertAdjacentHTML('afterbegin', DRAWING);
+      big.innerHTML = DRAWING;
+      var bodies = [buddy.querySelector('svg'), big.querySelector('svg')];
+
+      // eyes and head turn to the pointer
+      window.addEventListener('pointermove', function (e) {
+        bodies.forEach(function (svg) {
+          var box = svg.getBoundingClientRect();
+          if (!box.width) return;
+          var dx = (e.clientX - (box.left + box.width / 2)) / window.innerWidth, dy = (e.clientY - (box.top + box.height / 2)) / window.innerHeight;
+          dx = Math.max(-1, Math.min(1, dx * 2.4)); dy = Math.max(-1, Math.min(1, dy * 2.4));
+          svg.querySelector('.face').style.transform = 'translate(' + (dx * 7).toFixed(1) + 'px,' + (dy * 5).toFixed(1) + 'px)';
+          svg.querySelector('.head').style.transform = 'rotate(' + (dx * 5).toFixed(1) + 'deg)';
+        });
+      }, { passive: true });
+
+      var Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var history = [], busy = false, hearing = null, open = false;
+      function mood(name, text) {
+        ['listening', 'thinking', 'speaking'].forEach(function (m) { stage.classList.toggle(m, m === name); buddy.classList.toggle(m, m === name); });
+        status.textContent = text;
       }
-      function open(on) {
-        if (on) panel.hidden = false;
-        requestAnimationFrame(function () { panel.classList.toggle('open', on); });
-        button.setAttribute('aria-expanded', String(on));
-        if (on) { if (!log.children.length) say('Hi, I am Cody. Ask me what I can do with your Claude Code.', 'cody'); input.focus(); }
-        else { setTimeout(function () { if (!panel.classList.contains('open')) panel.hidden = true; }, 500); button.focus(); }
+      function rest() { mood('', Recognizer ? 'Tap Cody and talk' : 'Type to Cody'); }
+      function listen() {
+        if (!open || busy || hearing || !Recognizer) return;
+        var session = new Recognizer();
+        session.lang = navigator.language || 'en-US';
+        session.interimResults = true;
+        session.onstart = function () { mood('listening', 'Listening'); };
+        session.onresult = function (e) {
+          var result = e.results[e.results.length - 1];
+          heard.textContent = result[0].transcript;
+          if (result.isFinal) ask(result[0].transcript.trim());
+        };
+        session.onerror = function (e) {
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { form.hidden = false; status.textContent = 'The microphone is blocked. Type to Cody.'; }
+        };
+        session.onend = function () { hearing = null; if (!busy && !stage.classList.contains('speaking')) rest(); };
+        hearing = session;
+        try { session.start(); } catch (error) { hearing = null; }
       }
-      button.addEventListener('click', function () { open(!panel.classList.contains('open')); });
-      document.getElementById('talk-close').addEventListener('click', function () { open(false); });
-      panel.addEventListener('keydown', function (e) { if (e.key === 'Escape') open(false); });
-      function speak(text) {                              // only after the visitor used the microphone
-        if (!spoke || !window.speechSynthesis) return;
+      function speak(text) {
+        said.textContent = text;
+        if (!window.speechSynthesis || !open) { rest(); return; }
+        var line = new SpeechSynthesisUtterance(text);
+        line.lang = navigator.language || 'en-US';
+        line.onstart = function () { mood('speaking', 'Cody is talking'); };
+        line.onend = line.onerror = function () { rest(); listen(); };       // then it listens again: a conversation
         window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(new SpeechSynthesisUtterance(text));
+        window.speechSynthesis.speak(line);
       }
       function ask(text) {
         if (busy || !text) return;
-        busy = true; send.disabled = true;
-        say(text, 'you');
-        var wait = say('…', 'cody wait');
+        busy = true;
+        if (hearing) { try { hearing.stop(); } catch (error) { /* already stopped */ } }
+        heard.textContent = text; said.textContent = '';
+        mood('thinking', 'Thinking');
         fetch(ENDPOINT + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ text: text, history: history.slice(-6) }) })
           .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body }; }); })
           .then(function (result) {
             var answer = result.ok ? result.body.text : (result.body.error || 'Cody is asleep right now. Try again in a while.');
-            wait.className = 'cody'; wait.textContent = answer;
-            if (result.ok) { history.push({ role: 'user', text: text }, { role: 'assistant', text: answer }); speak(answer); }
+            if (result.ok) history.push({ role: 'user', text: text }, { role: 'assistant', text: answer });
+            busy = false;
+            speak(answer);
           })
-          .catch(function () { wait.className = 'cody'; wait.textContent = 'Cody could not be reached. Check your connection and try again.'; })
-          .then(function () { busy = false; send.disabled = false; log.scrollTop = log.scrollHeight; });
+          .catch(function () { busy = false; said.textContent = 'Cody could not be reached. Check your connection and try again.'; rest(); });
       }
+      function show(on) {
+        open = on;
+        if (on) {
+          stage.hidden = false; form.hidden = Boolean(Recognizer);
+          requestAnimationFrame(function () { stage.classList.add('open'); });
+          if (!said.textContent) said.textContent = 'Hi, I am Cody. Ask me what I can do with your Claude Code.';
+          rest(); listen();                                  // the tap that opened it lets the microphone start
+          (Recognizer ? big : input).focus();
+        } else {
+          stage.classList.remove('open');
+          if (hearing) { try { hearing.abort(); } catch (error) { /* already stopped */ } }
+          if (window.speechSynthesis) window.speechSynthesis.cancel();
+          setTimeout(function () { if (!open) stage.hidden = true; }, 500);
+          rest(); buddy.focus();
+        }
+      }
+      buddy.addEventListener('click', function () { show(true); });
+      big.addEventListener('click', function () {
+        if (stage.classList.contains('speaking') && window.speechSynthesis) { window.speechSynthesis.cancel(); return; }
+        listen();
+      });
+      document.getElementById('stage-close').addEventListener('click', function () { show(false); });
+      stage.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
       form.addEventListener('submit', function (e) { e.preventDefault(); var text = input.value.trim(); input.value = ''; ask(text); });
-      var Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (Recognizer) {
-        mic.hidden = false;
-        mic.addEventListener('click', function () {
-          var heard = new Recognizer();
-          heard.lang = navigator.language || 'en-US';
-          heard.onstart = function () { mic.classList.add('on'); };
-          heard.onend = function () { mic.classList.remove('on'); };
-          heard.onresult = function (e) { spoke = true; ask(e.results[0][0].transcript.trim()); };
-          try { heard.start(); } catch (error) { mic.classList.remove('on'); }
-        });
-      }
     })();
 
     // the background: a quiet grid of little asterisks; the ones near the pointer grow, warm up and turn
