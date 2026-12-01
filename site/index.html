@@ -118,7 +118,8 @@
     .phone { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
     .phone h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
     .phone p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
-    @media (max-width: 720px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
+    @media (max-width: 860px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
+    #harness .say li { grid-template-columns: 1fr; gap: 4px; }
 
     .tagline { padding-block: 96px; }
     .tagline p { max-width: 1120px; margin: 0 auto; font-size: clamp(30px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
@@ -205,6 +206,7 @@
   <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="32" height="32">Hey Cody</a>
   <span class="links">
     <a href="#does">What it does</a>
+    <a href="#harness">The harness</a>
     <a href="#say">Say it</a>
     <a href="#private">Private</a>
     <a href="#free">Free software</a>
@@ -221,7 +223,8 @@
     <div class="glow" aria-hidden="true"><i></i><i></i></div>
     <h1>Claude Code can build anything.<br>It just can't hear you.</h1>
     <p class="sub"><b>Hey Cody gives it ears, a voice and a face.</b> Say what you want from the couch, the kitchen or
-      your phone, and the real Claude Code on your computer does it. Then it comes to get you when it is done.</p>
+      your phone, and the real Claude Code on your computer does it. It drives the whole harness: your sessions, your
+      agents, your tools. Then it comes to get you when it is done.</p>
     <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows ↓</a>
     <p class="note">Free. macOS and Linux <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">from source</a>.</p>
     <ul class="proof" aria-label="What you do not need">
@@ -276,6 +279,26 @@
     </div>
   </section>
 
+  <section class="wrap" id="harness">
+    <div class="phone">
+      <div class="rise">
+        <span class="eyebrow">Your harness, out loud</span>
+        <h2>It runs the harness. <span>You just talk.</span></h2>
+        <p>Claude Code is a harness: sessions, subagents, tools, MCP servers, permissions. Cody sits on top of all of
+          it. It sees every session, in a terminal or in Claude Desktop's Code tab, hands a job to another one, and
+          asks you out loud before a command runs.</p>
+        <p>And it knows your Windows. "Hey Cody, open Remote Desktop." Calculator, Notepad, Files, Settings, Task
+          Manager and Remote Desktop open on the spot. Anything else goes to Claude Code, which runs the command when
+          you say yes.</p>
+      </div>
+      <ul class="say rise">
+        <li><q>Tell the payments session to run the tests.</q><span>One session hands the job to another.</span></li>
+        <li><q>Hey Cody, open Remote Desktop.</q><span>The Windows app opens on the spot.</span></li>
+        <li><q>Yes.</q><span>Claude was waiting for your permission. Now it is not.</span></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="wrap" id="say">
     <div class="head rise">
       <span class="eyebrow">02 / Say it</span>
@@ -285,7 +308,7 @@
     <ul class="say rise">
       <li><q>Hey Cody, start the server.</q><span>Claude finds the project, reads its port and starts it. Cody tells you it is up.</span></li>
       <li><q>Fix the typo on the login page.</q><span>Claude edits the file in your project.</span></li>
-      <li><q>Tell the payments session to run the tests.</q><span>Claude messages that other Claude Code session.</span></li>
+      <li><q>Open the calculator.</q><span>It opens. No round trip to Claude.</span></li>
       <li><q>Take a screenshot.</q><span>Your screen, on your clipboard and on your phone, without a round trip to Claude.</span></li>
       <li><q>How much usage do I have left?</q><span>Your five hour window and your week, said out loud.</span></li>
       <li><q>Remind me about the pizza in twelve minutes.</q><span>A timer that rings wherever Cody is open.</span></li>
