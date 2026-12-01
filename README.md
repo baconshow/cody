@@ -24,6 +24,7 @@
   <a href="#it-redraws-itself">It redraws itself</a> ·
   <a href="#install-in-three-steps">Install</a> ·
   <a href="#questions">Questions</a> ·
+  <a href="docs/ARCHITECTURE.md">How it works</a> ·
   <a href="docs/MANUAL.md">Full manual</a>
 </p>
 
@@ -129,6 +130,12 @@ you bring a key.
 > **Unofficial fan project.** Not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are
 > trademarks of Anthropic, PBC. Cody is fan art. Not related to Sourcegraph's Cody either.
 
+
+## How it works
+
+Three small programs on your computer and one page. None of them is an AI: the thinking is done by the Claude Code
+you already have. Cody reads what Claude Code writes, speaks for it and carries your words to it.
+The whole picture, with diagrams: [How Cody works](docs/ARCHITECTURE.md).
 
 ## Code signing policy
 
