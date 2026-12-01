@@ -76,7 +76,7 @@ confirm it when the voice session starts.
 | Piece | Where | What it does |
 |---|---|---|
 | The page | [`web/`](../web) | The 3D mascot (three.js), the animator that keeps it alive, the wake phrase, the voice, Settings. Plain modules, no build step. |
-| The server | [`cody/server.py`](../cody/server.py) | Standard library only, bound to `127.0.0.1`. Serves the page and a small API. Every request carries this run's token. |
+| The server | [`cody/server.py`](../cody/server.py) | Standard library only, bound to `127.0.0.1`. Serves the page and a small API. The API asks for this run's token; the static files hold no data and need none. |
 | The voice channel | [`cody/channel.py`](../cody/channel.py) | The bridge into a Claude Code session. Talks to the server on `127.0.0.1` only. |
 | The tray app | [`cody/tray.py`](../cody/tray.py) | `Cody.exe`: starts the server, opens the page and the voice session, lives next to the clock. |
 | The mini Cody | [`cody/overlay.py`](../cody/overlay.py) | A window you can click through; it flies to a spot and points (Windows). |
