@@ -400,42 +400,53 @@
     });
     var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // the background: a quiet lattice of dots; the ones near the pointer light up and reach for it
+    // the background: a quiet grid of little asterisks; the ones near the pointer grow, warm up and turn
     (function field() {
       var canvas = document.getElementById('field'), ctx = canvas.getContext && canvas.getContext('2d');
       if (!ctx) return;
-      var STEP = 96, REACH = 220, dots = [], w = 0, h = 0, mouse = { x: -999, y: -999 }, frame = 0, clock = 0;
+      var STEP = 88, REACH = 260, RAYS = 6, stars = [], w = 0, h = 0, mouse = { x: -999, y: -999 }, frame = 0, clock = 0;
       function size() {
         var ratio = Math.min(window.devicePixelRatio || 1, 2);
         w = window.innerWidth; h = window.innerHeight;
         canvas.width = w * ratio; canvas.height = h * ratio;
         ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        dots = [];
-        for (var y = STEP / 2; y < h + STEP; y += STEP) {
-          for (var x = STEP / 2; x < w + STEP; x += STEP) dots.push({ x: x, y: y, seed: ((x * 13 + y * 7) % 628) / 100 });
+        stars = [];
+        for (var row = 0, y = STEP / 2; y < h + STEP; y += STEP, row += 1) {
+          for (var x = (row % 2 ? STEP : STEP / 2); x < w + STEP; x += STEP) {
+            stars.push({ x: x, y: y, seed: ((x * 13 + y * 7) % 628) / 100, heat: 0 });
+          }
         }
         draw();
+      }
+      function star(x, y, radius, turn) {
+        ctx.beginPath();
+        for (var i = 0; i < RAYS; i += 1) {
+          var angle = turn + i * Math.PI / (RAYS / 2);
+          ctx.moveTo(x, y);
+          ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
+        }
+        ctx.stroke();
       }
       function draw() {
         var style = getComputedStyle(root), ink = style.getPropertyValue('--ink-2').trim(), hot = style.getPropertyValue('--button').trim();
         ctx.clearRect(0, 0, w, h);
-        for (var i = 0; i < dots.length; i += 1) {
-          var d = dots[i];
-          var x = d.x + Math.cos(clock + d.seed) * 10, y = d.y + Math.sin(clock * 0.8 + d.seed) * 10;
-          var near = Math.max(0, 1 - Math.hypot(x - mouse.x, y - mouse.y) / REACH);
-          if (near > 0) {
-            ctx.globalAlpha = near * 0.5; ctx.strokeStyle = hot; ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-          }
-          ctx.globalAlpha = 0.16 + near * 0.7; ctx.fillStyle = near > 0 ? hot : ink;
-          ctx.beginPath(); ctx.arc(x, y, 1.5 + near * 2, 0, 6.2832); ctx.fill();
+        ctx.lineCap = 'round';
+        for (var i = 0; i < stars.length; i += 1) {
+          var d = stars[i];
+          var near = Math.max(0, 1 - Math.hypot(d.x - mouse.x, d.y - mouse.y) / REACH);
+          d.heat += (near * near - d.heat) * 0.08;                    // warms up fast, cools down slowly
+          var breath = 0.5 + 0.5 * Math.sin(clock * 2 + d.seed);      // each one twinkles on its own beat
+          ctx.globalAlpha = 0.1 + breath * 0.1 + d.heat * 0.75;
+          ctx.strokeStyle = d.heat > 0.04 ? hot : ink;
+          ctx.lineWidth = 1.25 + d.heat * 1.5;
+          star(d.x, d.y, 3.5 + breath + d.heat * 9, d.seed + clock * 0.3 + d.heat * 1.6);
         }
         ctx.globalAlpha = 1;
       }
       function tick() { clock += 0.006; draw(); frame = requestAnimationFrame(tick); }
       function run() { cancelAnimationFrame(frame); if (!still && !document.hidden) frame = requestAnimationFrame(tick); }
       window.addEventListener('resize', size, { passive: true });
-      window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; if (still) draw(); }, { passive: true });
+      window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; if (still) { for (var k = 0; k < 24; k += 1) draw(); } }, { passive: true });
       document.addEventListener('visibilitychange', run);
       new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
       size(); run();
