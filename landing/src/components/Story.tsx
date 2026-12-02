@@ -172,7 +172,7 @@ function Console({ c, active }: { c: Content; active: boolean }) {
 export function Bars({ items, numbered = true, dense = false }: { items: { q: string; a: string }[]; numbered?: boolean; dense?: boolean }) {
   const [open, setOpen] = useState<number | null>(dense ? null : 0);
   return (
-    <ul className={dense ? 'mt-5 flex flex-col gap-1.5' : 'mt-8 flex flex-col gap-2'}>
+    <ul className={dense ? 'mt-8 flex flex-col gap-1.5' : 'mt-8 flex flex-col gap-2'}>
       {items.map((it, i) => {
         const on = open === i;
         return (
@@ -249,12 +249,58 @@ function ScrollCue({ label, hide }: { label: string; hide: boolean }) {
   );
 }
 
+
+/* ---------- conectores: a régua vertical (computador) ----------
+   Título | fileira de cima | Cody (do broto aos pés) | fileira de baixo, com o mesmo respiro entre as peças.
+   A altura do título muda com a largura e com o idioma, então ela é medida; o palco do Cody encolhe (--conn-k) e desce (--conn-sy)
+   para caber no vão. As medidas do Cody dentro do palco (broto -0,365, pés +0,381 da altura do palco, a partir do centro, com
+   a altura do palco lida do próprio palco) foram tiradas do desenho com a pose "stars". */
+const SPROUT = 0.365, FEET = 0.381;
+function useConnectorsLayout() {
+  useEffect(() => {
+    const root = document.documentElement;
+    const names = ['--conn-sy', '--conn-k', '--conn-r1', '--conn-r2', '--conn-tile'];
+    const apply = () => {
+      const sec = document.getElementById('connectors'), head = sec?.querySelector<HTMLElement>('.connectors-head');
+      if (!sec || !head || window.innerWidth < 901) { names.forEach((n) => root.style.removeProperty(n)); return; }
+      const H = window.innerHeight;
+      const tile = Math.min(76, Math.max(48, 0.067 * H));
+      const gap = Math.min(32, Math.max(20, 0.03 * H));
+      const headBottom = head.getBoundingClientRect().bottom - sec.getBoundingClientRect().top;
+      const r1 = headBottom + gap;
+      const sprout = r1 + tile + gap;
+      const r2 = H - Math.max(28, 0.045 * H) - tile;
+      const feet = r2 - gap;
+      const stageEl = document.querySelector<HTMLElement>('.cody-stage');
+      if (!stageEl) return;
+      const hs = stageEl.offsetHeight;
+      const k = Math.min(0.9, Math.max(0.4, (feet - sprout) / ((SPROUT + FEET) * hs)));
+      const spare = feet - sprout - (SPROUT + FEET) * hs * k;               // sobra: o Cody fica no meio do vão
+      const centre = sprout + spare / 2 + SPROUT * hs * k;
+      const sy = centre - (parseFloat(getComputedStyle(stageEl).top) + hs / 2);
+      root.style.setProperty('--conn-sy', `${sy.toFixed(1)}px`);
+      root.style.setProperty('--conn-k', k.toFixed(3));
+      root.style.setProperty('--conn-r1', `${r1.toFixed(1)}px`);
+      root.style.setProperty('--conn-r2', `${r2.toFixed(1)}px`);
+      root.style.setProperty('--conn-tile', `${tile.toFixed(1)}px`);
+    };
+    apply();
+    const ro = new ResizeObserver(apply);
+    const head = document.querySelector('.connectors-head');
+    if (head) ro.observe(head);
+    window.addEventListener('resize', apply);
+    document.fonts?.ready.then(apply);
+    return () => { ro.disconnect(); window.removeEventListener('resize', apply); names.forEach((n) => root.style.removeProperty(n)); };
+  }, []);
+}
+
 /* ---------- a história ---------- */
 
 export default function Story({ c }: { c: Content }) {
   const [sayOn, setSayOn] = useState(false);
   const [endOn, setEndOn] = useState(false);
   const [lineOn, setLineOn] = useState(false);
+  const [appsOn, setAppsOn] = useState(false);
   const { scrollY } = useScroll();
   const [moved, setMoved] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
@@ -263,11 +309,12 @@ export default function Story({ c }: { c: Content }) {
     setAtEnd(v > document.documentElement.scrollHeight - window.innerHeight * 1.6);
   });
   const f = c.does.items;
+  useConnectorsLayout();
 
   return (
     <>
       <CodyStage label={c.stage.label} />
-      <ScrollCue label={c.cue.scroll} hide={endOn || atEnd || (moved && typeof window !== 'undefined' && window.innerWidth < 900)} />
+      <ScrollCue label={c.cue.scroll} hide={endOn || appsOn || atEnd || (moved && typeof window !== 'undefined' && window.innerWidth < 900)} />
 
       <Chapter id="top" kind="hero" pose={{ side: 'right', mood: 'listening' }}>
         <h1 className="text-[clamp(40px,4.1vw,64px)] leading-[1.04] tracking-[-0.04em]">
@@ -275,8 +322,8 @@ export default function Story({ c }: { c: Content }) {
           <Words once text={c.hero.title[1]} className="block text-ink-2" delay={0.25} />
           <Words once text={c.hero.title[2]} className="hero-beat block text-accent" delay={0.45} />
         </h1>
-        <Fade delay={0.6}><p className="mt-9 max-w-[520px] text-[clamp(18px,1.5vw,21px)] leading-[1.5]">{c.hero.lead}<span className="mt-2 block text-ink-2">{c.hero.wake}</span></p></Fade>
-        <Fade delay={0.75} className="mt-9"><Get c={c} align="start" /></Fade>
+        <Fade delay={0.6}><p className="mt-8 max-w-[520px] text-[clamp(18px,1.5vw,21px)] leading-[1.5]">{c.hero.lead}<span className="mt-2 block text-ink-2">{c.hero.wake}</span></p></Fade>
+        <Fade delay={0.75} className="mt-8"><Get c={c} align="start" /></Fade>
         <Fade delay={0.9}>
           <ul aria-label={c.hero.proofLabel} className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[14px] leading-5 text-ink-2">
             {c.hero.proof.map((p) => <li key={p} className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-button" />{p}</li>)}
@@ -293,7 +340,7 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="does" pose={{ side: 'right', mood: 'happy', scene: 'stars' }}>
         <Eyebrow>{c.does.eyebrow}</Eyebrow>
         <h2 className="display mt-5"><Words text={c.does.title} /></h2>
-        <Fade delay={0.2}><Stack className="lead mt-6" text={c.does.lead} /></Fade>
+        <Fade delay={0.2}><Stack className="lead mt-5" text={c.does.lead} /></Fade>
       </Chapter>
 
       {[
@@ -322,22 +369,22 @@ export default function Story({ c }: { c: Content }) {
         <Bars items={c.work.items} />
       </Chapter>
 
-      <Chapter id="connectors" kind="center" pose={{ side: 'center', mood: 'happy', scene: 'stars' }} className="chapter-connectors">
+      <Chapter id="connectors" kind="center" pose={{ side: 'center', mood: 'happy', scene: 'stars' }} className="chapter-connectors" onActive={setAppsOn}>
         <AppField />
-        <div className="relative z-[3]">
+        <div className="connectors-head relative z-[3]">
           <Eyebrow>{c.connectors.eyebrow}</Eyebrow>
-          <h2 className="text-[clamp(32px,3.6vw,56px)] leading-[1.04] tracking-[-0.035em]"><Words text={c.connectors.title} /> <Words text={c.connectors.punch} className="text-accent" delay={0.2} /></h2>
+          <h2 className="text-[clamp(32px,3.6vw,56px)] leading-[1.04] tracking-[-0.035em]"><Words text={c.connectors.title} className="block" /><Words text={c.connectors.punch} className="block text-accent" delay={0.2} /></h2>
           <Fade delay={0.3}><p className="lead mx-auto mt-4 max-w-[680px] !text-[17px]">{c.connectors.lead}</p></Fade>
           <Fade delay={0.4}><p className="ask-line"><Mic width={15} height={15} />“{c.connectors.ask}”</p></Fade>
+          <p className="connectors-note">{c.connectors.note}</p>
         </div>
-        <p className="connectors-note">{c.connectors.note}</p>
       </Chapter>
 
       <Chapter id="phone" pose={{ side: 'right', mood: 'happy', scene: 'coffee' }}>
         <Eyebrow>{c.phone.eyebrow}</Eyebrow>
         <h2 className="display mt-5"><Words text={c.phone.title} /></h2>
-        <Fade delay={0.2}><Stack className="lead mt-6" text={c.phone.lead} /></Fade>
-        <Fade delay={0.3} className="mt-10">
+        <Fade delay={0.2}><Stack className="lead mt-5" text={c.phone.lead} /></Fade>
+        <Fade delay={0.3} className="mt-8">
           <Tilt max={7}><Phone src={c.phone.image} alt={c.phone.alt} /></Tilt>
         </Fade>
       </Chapter>
@@ -372,7 +419,7 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="install" pose={{ side: 'right', mood: 'pointing' }}>
         <Eyebrow>{c.install.eyebrow}</Eyebrow>
         <h2 className="mt-5 text-[clamp(32px,3.4vw,52px)] leading-[1.06] tracking-[-0.03em]"><Words text={c.install.title} /></h2>
-        <ol className="relative mt-10 flex flex-col gap-7 border-l border-line-2 pl-8">
+        <ol className="relative mt-8 flex flex-col gap-7 border-l border-line-2 pl-8">
           {c.install.steps.map((s, i) => (
             <li key={s.title} className="relative">
               <Fade delay={0.1 * i}>
@@ -383,7 +430,7 @@ export default function Story({ c }: { c: Content }) {
             </li>
           ))}
         </ol>
-        <div className="mt-10 grid gap-3 sm:grid-cols-2">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
           {c.install.extras.map((x) => (
             <Fade key={x.title}>
               <a href={x.link.href} rel="noopener" onPointerMove={spotlight} className="spot group flex h-full flex-col gap-1.5 !rounded-[14px] p-5">
@@ -401,7 +448,7 @@ export default function Story({ c }: { c: Content }) {
         <Eyebrow>{c.free.eyebrow}</Eyebrow>
         <h2 className="mt-5 text-[clamp(32px,3.4vw,52px)] leading-[1.06] tracking-[-0.03em]"><Words text={c.free.title} /></h2>
         <Fade delay={0.15}><Stack className="lead mt-5" text={c.free.lead} /></Fade>
-        <div className="mt-9 grid gap-3 sm:grid-cols-2">
+        <div className="mt-8 grid gap-3 sm:grid-cols-2">
           <Fade>
             <div onPointerMove={spotlight} className="spot beam flex h-full flex-col gap-3 !rounded-[18px] p-6">
               <strong className="text-[52px] leading-none tracking-[-0.04em]">{c.free.free.price}</strong>
@@ -428,7 +475,7 @@ export default function Story({ c }: { c: Content }) {
       <Chapter pose={{ side: 'right', mood: 'happy', scene: 'laugh' }} className="chapter-end" onActive={setEndOn}>
         <h2 className="text-[clamp(34px,3.8vw,58px)] leading-[1.05] tracking-[-0.035em]"><Words text={c.end.title} /><Words text={c.end.punch} className="hero-beat block text-accent" delay={0.2} /></h2>
         <div className="end-actions">
-          <Fade className="mt-9"><Get c={c} align="start" /></Fade>
+          <Fade className="mt-8"><Get c={c} align="start" /></Fade>
           <Fade delay={0.1}><button className="btn btn-ghost mt-3" type="button" data-talk>{c.end.talk}</button></Fade>
         </div>
       </Chapter>
