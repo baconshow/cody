@@ -5,7 +5,7 @@ name: Landing page
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/media/**, web/fonts/**, web/icon-192.png, web/js/**, web/vendor/**]
+    paths: [site/**, docs/media/**, web/fonts/**, web/icon-192.png, web/js/**, web/vendor/**, tools/thanks.py, cody/qr.py]
   workflow_dispatch:
 
 permissions:
@@ -33,6 +33,8 @@ jobs:
           cp web/icon-192.png site/icon.png
           mkdir -p site/app
           cp -r web/js web/vendor site/app/
+      - name: The thank-you box (card link and Pix codes, from site/thanks.json)
+        run: python3 tools/thanks.py site/thanks.json site/thanks
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
