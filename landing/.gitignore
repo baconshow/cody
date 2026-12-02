@@ -1,0 +1,9 @@
+node_modules
+dist
+# gerados pelo npm run sync a partir de docs/, web/ e site/
+public/media
+public/fonts
+public/app
+public/icon.png
+public/site.js
+public/cody3d.js

@@ -74,7 +74,7 @@ var TEXT = window.CODY_TEXT || {};
     }
     function speak(text) {
       said.textContent = text;
-      if (!window.speechSynthesis || !open) { rest(); return; }
+      if (!window.speechSynthesis || !open) { rest(); listen(); return; }
       var line = new SpeechSynthesisUtterance(text);
       line.lang = TEXT.speech || navigator.language || 'en-US';
       line.onstart = function () { mood('speaking', TEXT.talking); };
@@ -105,8 +105,8 @@ var TEXT = window.CODY_TEXT || {};
         stage.hidden = false; form.hidden = Boolean(Recognizer);
         requestAnimationFrame(function () { stage.classList.add('open'); });
         document.dispatchEvent(new CustomEvent('cody-stage', { detail: true }));
-        if (!said.textContent) said.textContent = TEXT.hello;
-        rest(); listen();                                  // the tap that opened it lets the microphone start
+        // the tap that opened it lets the sound and the microphone start: the first time Cody says hello, then listens
+        if (!said.textContent) speak(TEXT.hello); else { rest(); listen(); }
         (Recognizer ? big : input).focus();
       } else {
         stage.classList.remove('open');

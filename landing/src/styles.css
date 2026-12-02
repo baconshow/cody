@@ -1,0 +1,373 @@
+@import "tailwindcss";
+@import "./legacy.css";
+
+/* Fonte única do site: Varela Round, só peso regular, sem itálico. */
+@font-face { font-family: "Varela Round"; src: url("/fonts/varelaround-latin.woff2") format("woff2"); font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Varela Round"; src: url("/fonts/varelaround-latin-ext.woff2") format("woff2"); font-display: swap;
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+
+/* Tokens. O site é escuro por padrão; o claro (creme, tons da Anthropic) vem com data-theme="light". */
+:root {
+  color-scheme: dark;
+  --bg: #0b0908; --ink: #f4efe4; --ink-2: #a8a094; --ink-3: #6f675d;
+  --panel: rgba(28, 24, 21, 0.72); --panel-solid: #171310; --panel-2: #221c18;
+  --line: rgba(244, 239, 228, 0.09); --line-2: rgba(244, 239, 228, 0.16);
+  --accent: #ff8a3d; --button: #ff8a3d; --button-2: #ff9d5c; --on-button: #1f1a14;
+  --glow: rgba(255, 138, 61, 0.35); --shadow: rgba(0, 0, 0, 0.45);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* nomes que o CSS copiado do site antigo usa */
+  --panel-legacy: #242321; --head-a: #fff; --head-b: #a8a094;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4efe4; --ink: #1f1a14; --ink-2: #6b6257; --ink-3: #93897c;
+  --panel: rgba(251, 248, 241, 0.82); --panel-solid: #fbf8f1; --panel-2: #ffffff;
+  --line: rgba(31, 26, 20, 0.09); --line-2: rgba(31, 26, 20, 0.16);
+  --accent: #b64c11; --glow: rgba(255, 138, 61, 0.28); --shadow: rgba(60, 40, 16, 0.12);
+}
+
+@theme {
+  --font-sans: "Varela Round", ui-rounded, system-ui, sans-serif;
+  --color-bg: var(--bg); --color-ink: var(--ink); --color-ink-2: var(--ink-2); --color-ink-3: var(--ink-3);
+  --color-panel: var(--panel); --color-panel-solid: var(--panel-solid); --color-panel-2: var(--panel-2);
+  --color-line: var(--line); --color-line-2: var(--line-2);
+  --color-accent: var(--accent); --color-button: var(--button); --color-on-button: var(--on-button);
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html, body { overflow-x: clip; }
+html { scroll-behavior: smooth; background: var(--bg); }
+body { margin: 0; background: transparent; color: var(--ink); font: 16px/24px var(--font-sans); -webkit-font-smoothing: antialiased;
+  transition: color 700ms var(--ease); }
+h1, h2, h3, h4, p, figure { margin: 0; font-weight: 400; }
+b, strong, em, i { font-weight: 400; font-style: normal; }
+a { color: inherit; text-decoration: none; }
+::selection { background: var(--button); color: var(--on-button); }
+:focus-visible { outline: 2px solid var(--button); outline-offset: 4px; border-radius: 12px; }
+h1, h2 { text-wrap: balance; }
+p { text-wrap: pretty; }
+
+/* Camadas do fundo: a névoa (WebGL), as estrelinhas do site.js por cima, e um véu que escurece as bordas. */
+.ember { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; background: var(--bg); }
+#field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; opacity: 0.55; }
+:root[data-theme="light"] #field { opacity: 0.7; }
+
+.skip { position: absolute; left: 16px; top: -64px; z-index: 50; padding: 8px 12px; border-radius: 12px; background: var(--ink); color: var(--bg);
+  transition: top 400ms var(--ease); }
+.skip:focus { top: 16px; }
+
+.wrap { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: 32px; }
+@media (max-width: 720px) { .wrap { padding-inline: 20px; } }
+
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-size: 13px; line-height: 16px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.eyebrow::before { content: ""; width: 18px; height: 1.5px; border-radius: 2px; background: currentColor; }
+.display { font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -0.035em; }
+.lead { font-size: clamp(18px, 1.6vw, 21px); line-height: 1.5; color: var(--ink-2); }
+
+/* Botões */
+.btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 10px 22px;
+  border-radius: 9999px; font-size: 16px; line-height: 20px; white-space: nowrap; cursor: pointer; border: 0; font-family: inherit;
+  transition: background-color 400ms var(--ease), color 400ms var(--ease), border-color 400ms var(--ease), box-shadow 600ms var(--ease); }
+.btn-primary { background: var(--button); color: var(--on-button); box-shadow: 0 10px 40px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.35); overflow: hidden; }
+.btn-primary:hover { background: var(--button-2); box-shadow: 0 16px 60px -10px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.btn-primary::after { content: ""; position: absolute; inset: 0; transform: translateX(-120%); pointer-events: none;
+  background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.45) 50%, transparent 70%); transition: transform 900ms var(--ease); }
+.btn-primary:hover::after { transform: translateX(120%); }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.btn-ghost:hover { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.btn small { display: block; font-size: 12px; line-height: 14px; opacity: 0.7; }
+.btn .stack { display: flex; flex-direction: column; align-items: flex-start; text-align: left; }
+
+/* O botão que o site.js cria no lugar de "Thanks, soon" (classe "button"): vira o botão de contorno daqui. */
+.price .button { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 10px 22px; border: 0; border-radius: 9999px;
+  background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); font: inherit; font-size: 16px; cursor: pointer;
+  transition: background-color 400ms var(--ease), box-shadow 400ms var(--ease); }
+.price .button:hover { background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--ink-3); }
+.price .button.ghost { cursor: default; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line); }
+.price .button.ghost:hover { background: transparent; }
+
+/* Cartão com luz que segue o mouse (o componente Spotlight escreve --mx e --my). */
+.spot { position: relative; isolation: isolate; border-radius: 32px; background: var(--panel); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.spot::before { content: ""; position: absolute; inset: 0; z-index: -1; opacity: 0; transition: opacity 500ms var(--ease);
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 138, 61, 0.14), transparent 60%); }
+.spot::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; opacity: 0; transition: opacity 500ms var(--ease); pointer-events: none;
+  background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 138, 61, 0.7), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.spot:hover::before, .spot:hover::after, .spot:focus-within::before, .spot:focus-within::after { opacity: 1; }
+
+/* Feixe de luz correndo na borda (cartão "Free"). */
+@property --beam { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.beam { position: relative; }
+.beam::after { content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
+  background: conic-gradient(from var(--beam), transparent 0deg, transparent 290deg, var(--button) 330deg, #ffd9a8 350deg, transparent 360deg);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+  animation: beam 6s linear infinite; }
+@keyframes beam { to { --beam: 360deg; } }
+
+/* A frase que acende palavra por palavra (o site.js troca as palavras por <span class="w"> e liga .on). */
+#tagline .w { opacity: 0.16; transition: opacity 700ms var(--ease), color 700ms var(--ease); }
+#tagline .w.on { opacity: 1; }
+
+/* Cursor piscando do terminal */
+.caret { display: inline-block; width: 9px; height: 1.1em; margin-left: 3px; vertical-align: -0.15em; border-radius: 2px; background: var(--button); animation: caret 1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .beam::after, .caret { animation: none; }
+  .btn-primary::after { display: none; }
+  #tagline .w { opacity: 1; transition: none; }
+}
+
+/* A caixa de agradecer do site antigo usa --panel; aqui o painel é translúcido, então ela ganha o sólido. */
+.thanks { background: var(--panel-solid); }
+
+/* Ícone do tema: sol no escuro, lua no claro. */
+.theme-toggle .when-light { display: none; }
+:root[data-theme="light"] .theme-toggle .when-dark { display: none; }
+:root[data-theme="light"] .theme-toggle .when-light { display: block; }
+
+/* "Until yesterday.": a brasa respira devagar */
+.hero-beat { text-shadow: 0 0 48px var(--glow); animation: breathe 5s var(--ease) infinite alternate; }
+@keyframes breathe { from { text-shadow: 0 0 28px rgba(255, 138, 61, 0.18); } to { text-shadow: 0 0 64px rgba(255, 138, 61, 0.42); } }
+:root[data-theme="light"] .hero-beat { animation: none; text-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .hero-beat { animation: none; } }
+
+/* A marca grande no pé da página, sumindo para baixo. */
+.footer-mark { background: linear-gradient(180deg, var(--ink-3) 0%, transparent 82%); -webkit-background-clip: text; background-clip: text; color: transparent; opacity: 0.55; }
+
+/* ===================== A história ao lado do Cody 3D ===================== */
+:root { --stage-w: 56vw; --col-w: min(560px, 42vw); --gutter: max(32px, calc((100vw - 1240px) / 2 + 32px)); }
+
+/* o palco: fixo, do tamanho de meia tela; desliza de um lado para o outro */
+.cody-stage { position: fixed; top: 0; left: 0; z-index: 1; width: var(--stage-w); height: 100vh; height: 100dvh; padding: 0; border: 0; background: none;
+  cursor: pointer; transform: translate(var(--sx, 44vw), var(--sy, 0px)); transition: transform 1300ms var(--ease), opacity 900ms var(--ease); opacity: 0; }
+.cody-stage[data-ready="true"] { opacity: 1; }
+.cody-stage[data-side="right"] { --sx: calc(100vw - var(--stage-w)); }
+.cody-stage[data-side="left"] { --sx: 0vw; }
+.cody-stage[data-side="center"] { --sx: calc((100vw - var(--stage-w)) / 2); --sy: 16vh; }
+.cody-stage:focus-visible { outline-offset: -12px; border-radius: 40px; }
+.cody-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* a mesa escura e quente embaixo dele, como no app */
+.cody-floor { position: absolute; left: 50%; bottom: 9%; width: 80%; height: 26%; transform: translateX(-50%); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(92, 56, 34, 0.55), rgba(40, 24, 14, 0.35) 55%, transparent 100%); filter: blur(6px); }
+:root[data-theme="light"] .cody-floor { background: radial-gradient(closest-side, rgba(150, 110, 70, 0.22), transparent 100%); }
+/* o Cody do canto do site antigo não aparece: o grande é o mesmo personagem (os scripts dele continuam carregando) */
+#buddy { display: none !important; }
+
+/* capítulos: o texto ocupa a coluna do lado contrário ao Cody */
+.chapter { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100dvh; padding-block: 16vh; }
+.chapter-short { min-height: 88vh; }
+.chapter-col { position: relative; z-index: 3; width: var(--col-w); min-width: 0; }
+.chapter[data-cody="right"] .chapter-col { margin-left: var(--gutter); }
+.chapter[data-cody="left"] .chapter-col { margin-left: auto; margin-right: var(--gutter); }
+.chapter-hero { padding-top: 120px; }
+.chapter-center .chapter-col { width: min(900px, calc(100vw - 40px)); margin-inline: auto; text-align: center; }
+.chapter-center .eyebrow { justify-content: center; }
+
+/* conectores: a palavra de pedra atrás do Cody, os apps passando em três profundidades */
+.chapter-connectors .chapter-col { position: static; }
+.chapter-connectors { min-height: 140vh; align-items: flex-start; padding-top: 24vh; overflow: hidden; }
+.stone { position: absolute; left: 50%; top: 62%; z-index: 0; transform: translate(-50%, -50%); margin: 0; white-space: nowrap; pointer-events: none;
+  font-size: clamp(160px, 30vw, 520px); line-height: 1; letter-spacing: -0.05em; color: #6d665e;
+  filter: url(#stone); opacity: 0.55; }
+:root[data-theme="light"] .stone { color: #b9ad9c; opacity: 0.7; }
+.app-field { position: absolute; inset: 0; pointer-events: none; }
+.app-row { position: absolute; left: 0; width: 100%; overflow: visible; }
+.app-track { display: flex; gap: 28px; width: max-content; animation: drift var(--dur) linear infinite; animation-direction: normal; }
+.app-rev .app-track { animation-direction: reverse; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.app-back { z-index: 0; filter: blur(2.5px); opacity: 0.55; }
+.app-focus { z-index: 2; }
+.app-front { z-index: 4; filter: blur(5px); opacity: 0.9; }
+.app-tile { display: grid; place-items: center; flex: none; border-radius: 28%; background: linear-gradient(160deg, #ffffff, #ece7df);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -3px 8px rgba(120, 100, 80, 0.18), 0 18px 40px -18px rgba(0, 0, 0, 0.7); transform: rotate(var(--r, -6deg)); }
+.app-tile:nth-child(3n) { --r: 5deg; } .app-tile:nth-child(3n+1) { --r: -3deg; }
+.connectors-note { position: absolute; left: 50%; bottom: 4vh; z-index: 3; transform: translateX(-50%); margin: 0; width: max-content; max-width: 90vw;
+  font-size: 12px; line-height: 16px; color: var(--ink-3); text-align: center; }
+
+/* final: título em cima, o Cody em festa no meio, botões embaixo */
+.chapter-end { min-height: 130vh; align-items: stretch; padding-block: 18vh 10vh; }
+.chapter-end .chapter-col { display: flex; flex-direction: column; justify-content: space-between; min-height: 102vh; }
+.end-actions { display: flex; flex-direction: column; align-items: center; }
+
+/* "clique no Cody": um aviso discreto apontando para ele */
+.talk-hint { display: inline-flex; align-items: center; gap: 8px; margin-top: 36px; padding: 8px 14px; border-radius: 9999px; font-size: 13px; line-height: 16px;
+  color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-2); }
+.talk-hint svg { color: var(--accent); }
+
+/* o indicador de rolagem, no centro embaixo */
+.scroll-cue { position: fixed; left: 50%; bottom: 22px; z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 8px; transform: translateX(-50%);
+  font-size: 12px; line-height: 14px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3); pointer-events: none;
+  transition: opacity 600ms var(--ease), transform 600ms var(--ease); }
+.scroll-cue.is-hidden { opacity: 0; transform: translate(-50%, 12px); }
+.scroll-mouse { position: relative; width: 24px; height: 38px; border-radius: 14px; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.scroll-mouse i { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 4px; background: var(--button); animation: wheel 1.8s var(--ease) infinite; }
+@keyframes wheel { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 1; } 80% { transform: translateY(12px); opacity: 0; } 100% { opacity: 0; } }
+
+/* rodapé por cima do palco */
+footer { position: relative; z-index: 5; background: var(--bg); }
+
+/* ----- celular e tablet: o Cody fica em cima, o texto sobe por baixo dele em cartões ----- */
+@media (max-width: 900px) {
+  :root { --stage-w: 100vw; }
+  .cody-stage { height: 54vh; height: 54dvh; }
+  .cody-stage[data-side="right"] { --sx: 14vw; }
+  .cody-stage[data-side="left"] { --sx: -14vw; }
+  .cody-stage[data-side="center"] { --sx: 0vw; --sy: 0px; }
+  .chapter, .chapter-short { min-height: 0; align-items: flex-start; padding-block: 50vh 6vh; }
+  .chapter-col, .chapter[data-cody] .chapter-col { width: calc(100% - 28px); margin: 0 14px; padding: 26px 22px; border-radius: 28px;
+    background: color-mix(in srgb, var(--panel-solid) 90%, transparent); box-shadow: inset 0 0 0 1px var(--line), 0 30px 80px -30px rgba(0, 0, 0, 0.8); }
+  .chapter-hero { padding-top: 52vh; }
+  .chapter.chapter-hero .chapter-col { background: transparent; box-shadow: none; padding: 0 6px; }
+  .scroll-cue { display: none; }
+  .chapter-center .chapter-col { width: auto; }
+  .chapter-connectors { min-height: 0; padding-top: 50vh; padding-bottom: 10vh; }
+  .chapter-connectors .stone { top: 26vh; font-size: 38vw; }
+  .app-row { top: auto !important; }
+  .app-back { top: 6vh !important; } .app-focus { top: 30vh !important; } .app-front { top: 40vh !important; }
+  .app-focus .app-tile { width: 60px !important; height: 60px !important; } .app-front .app-tile { width: 78px !important; height: 78px !important; }
+  .chapter-end, .chapter-end .chapter-col { min-height: 0; }
+  .chapter-end { padding-top: 50vh; }
+  .talk-hint { display: none; }
+  .connectors-note { position: static; transform: none; margin: 16px auto 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cody-stage { transition: opacity 300ms linear; }
+  .app-track, .scroll-mouse i { animation: none; }
+}
+
+/* ===================== Ajustes de 02/12 ===================== */
+
+/* Cantos: nada de pílula. Botões e cartões com o mesmo raio curto. */
+:root { --r: 14px; --r-lg: 18px; --r-sm: 10px; }
+.btn, .price .button { border-radius: var(--r); }
+.spot { border-radius: var(--r-lg); }
+.talk-hint { border-radius: var(--r-sm); }
+.thanks { border-radius: var(--r-lg); }
+.thanks .button, .legacy-button, .thanks .close, .thanks .chips button { border-radius: var(--r-sm); }
+.thanks img { border-radius: var(--r-sm); }
+
+/* Menu: barra de cantos retos; transparente no topo, sólida depois */
+.nav-bar { padding: 8px 8px 8px 16px; border: 1px solid var(--line-2); border-radius: var(--r-lg); background: var(--panel-solid);
+  box-shadow: 0 18px 50px -20px var(--shadow); transition: background-color 600ms var(--ease), border-color 600ms var(--ease), box-shadow 600ms var(--ease); }
+.nav-bar[data-top="true"] { background: transparent; border-color: transparent; box-shadow: none; }
+
+/* Rolagem: um movimento, um capítulo (só no computador; no celular a rolagem é livre) */
+@media (min-width: 901px) {
+  html { scroll-snap-type: y mandatory; }
+  .chapter { scroll-snap-align: start; scroll-snap-stop: always; }
+  .chapter, .chapter-short, .chapter-connectors, .chapter-end { min-height: 100vh; min-height: 100dvh; }
+  footer { scroll-snap-align: end; }
+  .chapter { padding-block: 12vh; }
+}
+
+/* O palco mais largo que o Cody, para os braços nunca baterem na borda do desenho */
+:root { --stage-w: 70vw; --stage-out: 7vw; }
+.cody-stage[data-side="right"] { --sx: calc(100vw - var(--stage-w) + var(--stage-out)); }
+.cody-stage[data-side="left"] { --sx: calc(0vw - var(--stage-out)); }
+.cody-stage[data-side="center"] { --sx: calc((100vw - var(--stage-w)) / 2); --sy: 20vh; }
+/* o rodapé carrega o Cody: sobe junto e encolhe um pouco (CodyStage escreve --lift e --shrink) */
+.cody-lift { position: absolute; inset: 0; display: block; transform-origin: 50% 100%;
+  transform: translateY(calc(var(--lift, 0px) * -1 + min(var(--lift, 0px), 9vh))) scale(var(--shrink, 1)); }
+.cody-stage { pointer-events: none; }
+.cody-stage .cody-canvas { pointer-events: auto; }
+
+/* A frase que acende no meio da tela */
+.lit { font-size: clamp(30px, 3.3vw, 54px); line-height: 1.1; letter-spacing: -0.035em; }
+.lit span { opacity: 0.16; transition: opacity 600ms var(--ease); }
+.lit span.on { opacity: 1; }
+
+/* Conectores: título em cima, o Cody embaixo, uma fileira atrás dele e outra aos pés */
+.chapter-connectors { align-items: flex-start; padding-top: 15vh; overflow: hidden; }
+.app-back { z-index: 0; filter: none; opacity: 0.4; }
+.app-focus { z-index: 4; filter: none; opacity: 1; }
+.app-tile { border-radius: 22%; }
+.connectors-note { bottom: 2vh; }
+
+/* O celular deitado */
+.phone-frame { position: relative; width: 100%; max-width: 480px; padding: 9px; border-radius: 26px; background: #050403;
+  box-shadow: inset 0 0 0 1.5px rgba(244, 239, 228, 0.18), 0 40px 100px -40px rgba(0, 0, 0, 0.85); }
+.phone-frame img { display: block; width: 100%; height: auto; border-radius: 18px; }
+.phone-cam { position: absolute; left: 20px; top: 50%; z-index: 1; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: #1a1613; box-shadow: inset 0 0 0 1px rgba(244, 239, 228, 0.12); }
+
+/* A conversa acontece na própria página: em vez da tela preta, uma faixa embaixo; o Cody grande é quem fala */
+.stage { inset: auto 0 20px 0; margin-inline: auto; width: min(640px, calc(100vw - 24px)); padding: 16px 20px 14px; gap: 8px;
+  border-radius: var(--r-lg); background: var(--panel-solid); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2), 0 30px 80px -30px rgba(0, 0, 0, 0.8);
+  transform: translateY(16px); transition: opacity 500ms var(--ease), transform 500ms var(--ease); }
+.stage.open { transform: none; }
+.stage .big { display: none; }
+.stage .close { position: absolute; top: 10px; right: 10px; padding: 4px 10px; border-radius: var(--r-sm); border-color: var(--line-2); background: transparent; color: var(--ink-2); font-size: 13px; }
+.stage .heard { min-height: 0; color: var(--ink-2); padding-right: 76px; }
+.stage .heard:empty { display: none; }
+.stage .said { min-height: 0; font-size: 19px; line-height: 27px; padding-right: 76px; }
+.stage .status { align-self: center; padding: 4px 12px; border-radius: var(--r-sm); border-color: var(--line-2); background: transparent; font-size: 13px; }
+.stage input { border-radius: var(--r-sm); border-color: var(--line-2); background: var(--panel-2); color: var(--ink); }
+.stage .note { position: static; color: var(--ink-3); }
+body:has(.stage.open) .scroll-cue { opacity: 0; }
+
+/* celular: os mesmos lados de antes */
+@media (max-width: 900px) {
+  :root { --stage-w: 100vw; --stage-out: 0vw; }
+  .cody-stage[data-side="right"] { --sx: 14vw; }
+  .cody-stage[data-side="left"] { --sx: -14vw; }
+  .cody-stage[data-side="center"] { --sx: 0vw; --sy: 0px; }
+  .chapter-connectors { padding-top: 50vh; }
+  .phone-frame { max-width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .lit span { opacity: 1; transition: none; } .stage { transition: none; } }
+
+/* o Cody um pouco menor dentro do palco: sobra margem para os braços e para o texto */
+:root { --stage-out: 3vw; }
+.cody-lift { transform-origin: 50% 62%;
+  transform: translateY(calc(var(--lift, 0px) * -1 + min(var(--lift, 0px), 9vh))) scale(calc(var(--shrink, 1) * 0.8)); }
+.cody-stage[data-side="center"] { --sy: 15vh; }
+.app-back { top: 47% !important; }
+.app-focus { top: 84% !important; }
+.connectors-note { left: 24px; transform: none; text-align: left; }
+@media (max-width: 900px) {
+  :root { --stage-out: 0vw; }
+  .cody-lift { transform: translateY(calc(var(--lift, 0px) * -1)) scale(var(--shrink, 1)); }
+  .cody-stage[data-side="center"] { --sy: 0px; }
+  .app-back { top: 6vh !important; } .app-focus { top: 34vh !important; }
+  .connectors-note { left: auto; }
+}
+
+/* final: texto e botões de um lado, o Cody rindo do outro (como os outros capítulos) */
+.chapter-end { align-items: center; padding-block: 12vh; }
+.chapter-end .chapter-col { display: block; min-height: 0; }
+.end-actions { align-items: flex-start; }
+.app-back { z-index: -1; }
+
+/* conectores como uma prateleira de apps: uma fileira passa atrás do Cody, a outra na frente, aos pés dele */
+.app-back { top: 43% !important; opacity: 1; }
+.app-focus { top: 79% !important; }
+.app-track { gap: 44px; }
+.app-tile { border-radius: 24%; }
+.app-tile:nth-child(2n) { margin-top: 26px; }
+.ask-line { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 8px 14px; border-radius: var(--r-sm); font-size: 16px; line-height: 22px;
+  color: var(--ink); background: var(--panel-solid); box-shadow: inset 0 0 0 1px var(--line-2); }
+.ask-line svg { color: var(--accent); flex: none; }
+/* a frase curta depois da que acende */
+.joy { margin-top: 20px; font-size: clamp(20px, 1.8vw, 26px); line-height: 1.3; color: var(--accent); opacity: 0; transform: translateY(8px);
+  transition: opacity 700ms var(--ease) 1500ms, transform 700ms var(--ease) 1500ms; }
+.joy.on { opacity: 1; transform: none; }
+@media (max-width: 900px) { .app-back { top: 4vh !important; } .app-focus { top: 34vh !important; } .app-tile:nth-child(2n) { margin-top: 0; }
+  .app-back .app-tile, .app-focus .app-tile { width: 60px !important; height: 60px !important; } }
+@media (prefers-reduced-motion: reduce) { .joy { opacity: 1; transform: none; transition: none; } }
+
+/* conectores, arranjo final: os apps passam acima da cabeça do Cody e aos pés dele; nada cruza o rosto */
+@media (min-width: 901px) {
+  .cody-stage[data-side="center"] { --sy: 25vh; }
+  .chapter-connectors { padding-top: 11vh; }
+  .app-back { top: 42% !important; }
+  .app-back .app-tile { width: 72px !important; height: 72px !important; }
+  .app-back .app-tile svg { width: 36px; height: 36px; }
+  .app-back .app-tile:nth-child(2n) { margin-top: 18px; }
+  .app-focus { top: 85% !important; }
+}
