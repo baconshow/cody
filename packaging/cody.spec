@@ -10,7 +10,8 @@ ICON = str(ROOT / "packaging" / "cody.ico")
 a = Analysis(
     [str(ROOT / "packaging" / "entry.py")],
     pathex=[str(ROOT)],
-    datas=[(str(ROOT / "web"), "web"), (str(ROOT / "LICENSE"), ".")],
+    datas=[(str(ROOT / "web"), "web"), (str(ROOT / "LICENSE"), "."),
+           (str(ROOT / "cody" / "pointer3d.dat"), "cody")],            # the mini Cody's picture (cody/sprite3d.py)
     # cody.overlay and tkinter: the mini Cody runs as `cody-cli.exe --overlay`, which nothing imports by name
     hiddenimports=["pystray._win32", "cody.tray", "cody.channel", "cody.server", "cody.hooks", "cody.launcher",
                    "cody.overlay", "tkinter", "tkinter.font"],

@@ -9,7 +9,7 @@ from pathlib import Path
 from cody import screen
 from cody.abilities import Abilities
 from cody.memory import MAX_FACTS, Memory
-from cody.sprite import SPRITE, SPRITE_BOX, TIP, layout, local
+from cody.sprite import layout
 from cody.pointer import Pointer, bubble_text, pointed
 from cody.timers import TimerStore
 
@@ -165,26 +165,64 @@ class PointerTest(unittest.TestCase):
 class OverlayLayoutTest(unittest.TestCase):
     """The arm's tip lands on the spot, wherever the spot is on the screen."""
 
-    def tip(self, place: dict, u: int) -> tuple[int, int]:
+    SPRITE, TIP = (132, 106), (6, 26)
+
+    def tip(self, place: dict) -> tuple[int, int]:
         sx, sy = place["sprite"]
-        tip_x = (SPRITE_BOX[2] - TIP[0] if place["flip"] else TIP[0] - SPRITE_BOX[0]) * u
-        return place["x"] + sx + tip_x, place["y"] + sy + (TIP[1] - SPRITE_BOX[1]) * u
+        tip_x = self.SPRITE[0] - 1 - self.TIP[0] if place["flip"] else self.TIP[0]
+        return place["x"] + sx + tip_x, place["y"] + sy + self.TIP[1]
 
     def test_tip_on_the_spot(self):
-        u = 4
-        sprite = ((SPRITE_BOX[2] - SPRITE_BOX[0]) * u, (SPRITE_BOX[3] - SPRITE_BOX[1]) * u)
+        area = (-1920, 0, 3840, 1080)
         for spot in ((800, 500), (1910, 500), (800, 5), (1910, 5), (-1000, 300)):
-            place = layout(spot, (-1920, 0, 3840, 1080), sprite, (180, 40), u)
-            self.assertEqual(self.tip(place, u), spot)
-        self.assertTrue(layout((1910, 500), (-1920, 0, 3840, 1080), sprite, (180, 40), u)["flip"])
-        self.assertTrue(layout((800, 5), (-1920, 0, 3840, 1080), sprite, (180, 40), u)["below"])
+            place = layout(spot, area, self.SPRITE, (180, 40), 4, self.TIP)
+            self.assertEqual(self.tip(place), spot)
+        self.assertTrue(layout((1910, 500), area, self.SPRITE, (180, 40), 4, self.TIP)["flip"])
+        self.assertTrue(layout((800, 5), area, self.SPRITE, (180, 40), 4, self.TIP)["below"])
 
-    def test_the_mirrored_sprite_stays_in_its_box(self):
-        width = SPRITE_BOX[2] - SPRITE_BOX[0]
-        for flip in (False, True):
-            pieces = [local(rect, flip) for rect in SPRITE]
-            self.assertEqual(min(p[0] for p in pieces), 0)
-            self.assertEqual(max(p[2] for p in pieces), width)
+
+class MiniCodyPictureTest(unittest.TestCase):
+    """The 3D picture the overlay paints (cody/pointer3d.dat, written by tools/make_pointer.py)."""
+
+    def setUp(self):
+        from cody import sprite3d
+        self.sprite3d = sprite3d
+        self.frames = sprite3d.read()
+
+    def test_every_size_is_whole_and_its_tip_is_on_the_figure(self):
+        self.assertEqual([f.scale for f in self.frames], sorted(f.scale for f in self.frames))
+        for f in self.frames:
+            self.assertEqual(len(f.pixels), f.width * f.height * 4)
+            x, y = f.tip
+            self.assertGreater(f.pixels[(y * f.width + x) * 4 + 3], 127)       # opaque where the arm ends
+            self.assertLess(x, f.width // 4)                                    # and the arm is on the left
+
+    def test_colors_never_exceed_their_alpha(self):
+        f = self.frames[0]                                   # what a see-through window needs, or the rim glows
+        for at in range(0, len(f.pixels), 4):
+            self.assertLessEqual(max(f.pixels[at:at + 3]), f.pixels[at + 3])
+
+    def test_the_nearest_scale_is_picked(self):
+        self.assertEqual(self.sprite3d.pick(self.frames, 1.25).scale, 1.0)
+        self.assertEqual(self.sprite3d.pick(self.frames, 1.75).scale, 1.5)
+        self.assertEqual(self.sprite3d.pick(self.frames, 3).scale, 2.0)
+
+    def test_mirroring_twice_gives_the_picture_back(self):
+        f = self.frames[0]
+        flipped = self.sprite3d.mirrored(f)
+        self.assertEqual(flipped.tip, (f.width - 1 - f.tip[0], f.tip[1]))
+        self.assertEqual(flipped.pixels[:4], f.pixels[(f.width - 1) * 4:f.width * 4])
+        self.assertEqual(self.sprite3d.mirrored(flipped), f)
+
+    def test_a_cut_file_is_refused(self):
+        import tempfile
+        import zlib
+        whole = zlib.decompress(self.sprite3d.FILE.read_bytes())
+        with tempfile.TemporaryDirectory() as folder:
+            cut = Path(folder) / "cut.dat"
+            cut.write_bytes(zlib.compress(whole[:-8]))
+            with self.assertRaises(ValueError):
+                self.sprite3d.read(cut)
 
 
 class OverlayCommandTest(unittest.TestCase):
@@ -195,7 +233,7 @@ class OverlayCommandTest(unittest.TestCase):
 
     def test_the_installer_bundles_what_the_overlay_draws_with(self):
         spec = (Path(__file__).resolve().parent.parent / "packaging" / "cody.spec").read_text(encoding="utf-8")
-        for name in ('"cody.overlay"', '"tkinter"'):
+        for name in ('"cody.overlay"', '"tkinter"', '"pointer3d.dat"'):
             self.assertIn(name, spec)
 
     def test_a_build_without_tkinter_says_so_instead_of_blaming_the_system(self):
