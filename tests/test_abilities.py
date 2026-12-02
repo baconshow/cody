@@ -225,6 +225,62 @@ class MiniCodyPictureTest(unittest.TestCase):
                 self.sprite3d.read(cut)
 
 
+class BubbleTest(unittest.TestCase):
+    """The speech bubble's picture (cody/bubble.py): the shape and the mixing, with made-up letters."""
+
+    TEXT = (60, 18)
+
+    def picture(self, flip=False, below=False, ink=None):
+        from cody import bubble
+        ink = bytes(self.TEXT[0] * self.TEXT[1]) if ink is None else ink
+        frame, start = bubble.compose(ink, self.TEXT, 1.0, 3, flip, below)
+        return bubble, frame, start
+
+    def pixel(self, frame, x, y):
+        at = (y * frame.width + x) * 4
+        return tuple(frame.pixels[at:at + 4])
+
+    def test_the_body_is_solid_and_its_corners_are_clear(self):
+        bubble, frame, (left, top) = self.picture()
+        wide, tall = bubble.body(self.TEXT, 1.0)
+        self.assertEqual(len(frame.pixels), frame.width * frame.height * 4)
+        self.assertEqual(self.pixel(frame, left + wide // 2, top + tall // 2), (0xE2, 0xEC, 0xF2, 255))
+        self.assertEqual(self.pixel(frame, left, top)[3], 0)
+        self.assertEqual(self.pixel(frame, left + wide - 1, top + tall - 1)[3], 0)
+
+    def test_the_tail_points_at_the_cody(self):
+        bubble, above, (left, top) = self.picture()
+        tall = bubble.body(self.TEXT, 1.0)[1]
+        self.assertEqual(top, bubble.EDGE)                                 # the tail hangs under the body
+        self.assertGreater(self.pixel(above, left + 18, top + tall + 2)[3], 200)
+        _, under, (_, top) = self.picture(below=True)
+        self.assertEqual(top, bubble.EDGE + 6)                             # the tail rises above it
+        self.assertGreater(self.pixel(under, left + 18, top - 3)[3], 200)
+        _, flipped, _ = self.picture(flip=True)
+        self.assertEqual(self.pixel(flipped, left + 18, bubble.EDGE + tall + 2)[3], 0)   # it moved to the other side
+
+    def test_letters_are_inked_and_colors_never_exceed_their_alpha(self):
+        ink = bytearray(self.TEXT[0] * self.TEXT[1])
+        ink[5 * self.TEXT[0] + 10] = 255
+        bubble, frame, (left, top) = self.picture(ink=bytes(ink))
+        x, y = left + round(bubble.PAD_X) + 10, top + round(bubble.PAD_Y) + 5
+        self.assertEqual(self.pixel(frame, x, y), (0x1A, 0x15, 0x22, 255))
+        for at in range(0, len(frame.pixels), 4):
+            self.assertLessEqual(max(frame.pixels[at:at + 3]), frame.pixels[at + 3])
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows draws the letters")
+    def test_windows_writes_with_the_site_font_and_wraps(self):
+        from cody import bubble
+        writer = bubble.Writer(1.0)
+        self.assertEqual(writer.face(), bubble.FACE)
+        ink, (width, height) = writer.ink("Right here!", 230)
+        self.assertEqual(len(ink), width * height)
+        self.assertGreater(max(ink), 200)
+        _, (wrapped_width, wrapped_height) = writer.ink("Right here! Click the Export button on the right side", 120)
+        self.assertLessEqual(wrapped_width, 120)
+        self.assertGreater(wrapped_height, height)
+
+
 class OverlayCommandTest(unittest.TestCase):
     def test_a_checkout_runs_the_script_and_the_installed_app_runs_itself(self):
         from cody.pointer import OVERLAY, overlay_command
@@ -233,7 +289,7 @@ class OverlayCommandTest(unittest.TestCase):
 
     def test_the_installer_bundles_what_the_overlay_draws_with(self):
         spec = (Path(__file__).resolve().parent.parent / "packaging" / "cody.spec").read_text(encoding="utf-8")
-        for name in ('"cody.overlay"', '"tkinter"', '"pointer3d.dat"'):
+        for name in ('"cody.overlay"', '"tkinter"', '"pointer3d.dat"', '"VarelaRound.ttf"'):
             self.assertIn(name, spec)
 
     def test_a_build_without_tkinter_says_so_instead_of_blaming_the_system(self):

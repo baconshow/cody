@@ -1,8 +1,6 @@
-"""Where the mini Cody and its bubble go on the screen (cody/overlay.py draws them): pure arithmetic, without
-tkinter, so it can be tested anywhere. The Cody's picture is in cody/sprite3d.py."""
+"""Where the mini Cody and its bubble go on the screen (cody/overlay.py shows them): pure arithmetic, so it can be
+tested anywhere. The Cody's picture is in cody/sprite3d.py, the bubble's in cody/bubble.py."""
 from __future__ import annotations
-
-COLOR = {"bubble": "#f2ece2", "ink": "#22151a"}             # the speech bubble and its text
 
 
 def ease(t: float) -> float:

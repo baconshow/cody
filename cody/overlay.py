@@ -4,11 +4,12 @@ channel (cody/pointer.py), one JSON line per point on stdin:
 
     {"x": 812, "y": 64, "text": "Right here!", "seconds": 8}     screen pixels, all screens together
 
-Two windows, both always on top, both let clicks through (WS_EX_TRANSPARENT) and never take the focus
-(WS_EX_NOACTIVATE): a borderless Tk window for the bubble and the trail, painted with one key color that Windows
-leaves see-through, and a window of its own for the Cody, whose picture (cody/sprite3d.py) carries its own
-transparency. It exits when stdin ends, so it never outlives the voice session. What goes wrong is written to
-overlay.log in Cody's data folder. Windows only; standard library only (tkinter and ctypes).
+Three windows, all always on top, all let clicks through (WS_EX_TRANSPARENT) and none takes the focus
+(WS_EX_NOACTIVATE): one for the Cody (cody/sprite3d.py) and one for the bubble (cody/bubble.py), whose pictures
+carry their own transparency, so their edges stay soft; and a borderless Tk window for the trail, painted with one
+key color that Windows leaves see-through. It exits when stdin ends, so it never outlives the voice session. What
+goes wrong is written to overlay.log in Cody's data folder. Windows only; standard library only (tkinter and
+ctypes).
 """
 from __future__ import annotations
 
@@ -23,7 +24,6 @@ import tkinter as tk
 import traceback
 from ctypes import wintypes
 from pathlib import Path
-from tkinter import font as tkfont
 
 if __package__ in (None, ""):          # started as a script by the voice channel: make the cody package importable
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -33,7 +33,7 @@ FRAME_MS = 16
 FLIGHT_S = 0.7
 ARC_PX = 70                           # how high the flight curves, at 100% scale
 BOB_PX = 3
-BUBBLE_WIDTH = 240                    # where the text wraps, at 100% scale
+BUBBLE_WIDTH = 230                    # where the text wraps, at 100% scale
 MARGIN = 96                           # room around the Cody for its trail, at 100% scale
 TRAIL_S = 0.45                        # how long an asterisk of the trail lasts
 TRAIL_EVERY_S = 0.035
@@ -45,31 +45,19 @@ SW_HIDE, SW_SHOWNOACTIVATE = 0, 4
 HWND_TOPMOST, SWP_NOSIZE, SWP_NOACTIVATE, SWP_SHOWWINDOW = -1, 0x1, 0x10, 0x40
 ULW_ALPHA = 2
 
-from cody import sprite3d  # noqa: E402
-from cody.sprite import COLOR, ease, layout  # noqa: E402
+from cody import bubble, sprite3d  # noqa: E402
+from cody.sprite import ease, layout  # noqa: E402
 from cody.store import data_dir  # noqa: E402
-
-
-def rounded(x0: float, y0: float, x1: float, y1: float, r: float) -> list[float]:
-    """The points of a rounded rectangle for a smooth polygon (each corner said twice keeps the sides straight)."""
-    return [x0 + r, y0, x0 + r, y0, x1 - r, y0, x1 - r, y0, x1, y0, x1, y0 + r, x1, y0 + r, x1, y1 - r, x1, y1 - r, x1, y1,
-            x1 - r, y1, x1 - r, y1, x0 + r, y1, x0 + r, y1, x0, y1, x0, y1 - r, x0, y1 - r, x0, y0 + r, x0, y0 + r, x0, y0]
 
 
 class _Blend(ctypes.Structure):
     _fields_ = [("op", ctypes.c_ubyte), ("flags", ctypes.c_ubyte), ("alpha", ctypes.c_ubyte), ("format", ctypes.c_ubyte)]
 
 
-class _BitmapHeader(ctypes.Structure):
-    _fields_ = [("size", wintypes.DWORD), ("width", wintypes.LONG), ("height", wintypes.LONG), ("planes", wintypes.WORD),
-                ("bits", wintypes.WORD), ("compression", wintypes.DWORD), ("image", wintypes.DWORD),
-                ("x", wintypes.LONG), ("y", wintypes.LONG), ("used", wintypes.DWORD), ("important", wintypes.DWORD)]
-
-
 class Figure:
-    """The Cody itself: a window of its own whose every pixel carries its own transparency (UpdateLayeredWindow),
-    so the 3D picture keeps its soft edges over anything. A key color (the bubble's window) would leave a jagged
-    rim. Clicks pass through it and it never takes the focus, like the bubble's window."""
+    """A picture on the screen (the Cody, its bubble): a window of its own whose every pixel carries its own
+    transparency (UpdateLayeredWindow), so soft edges stay soft over anything. A key color (the trail's window)
+    would leave a jagged rim. Clicks pass through it and it never takes the focus."""
 
     def __init__(self):
         self.user32, self.gdi32 = ctypes.windll.user32, ctypes.windll.gdi32
@@ -94,7 +82,7 @@ class Figure:
         style = WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE | WS_EX_TOPMOST
         self.hwnd = self.user32.CreateWindowExW(style, "Static", None, WS_POPUP, 0, 0, 1, 1, None, None, None, None)
         if not self.hwnd:
-            raise OSError("the mini Cody's window could not be made")
+            raise OSError("a window of the mini Cody could not be made")
         self.shown = None                                    # the frame on the window now
 
     def paint(self, frame) -> None:
@@ -102,7 +90,7 @@ class Figure:
             return
         screen = self.user32.GetDC(None)
         memory = self.gdi32.CreateCompatibleDC(screen)
-        header = _BitmapHeader(ctypes.sizeof(_BitmapHeader), frame.width, -frame.height, 1, 32, 0, 0, 0, 0, 0, 0)
+        header = bubble.BitmapHeader(ctypes.sizeof(bubble.BitmapHeader), frame.width, -frame.height, 1, 32, 0, 0, 0, 0, 0, 0)
         bits = ctypes.c_void_p()
         bitmap = self.gdi32.CreateDIBSection(screen, ctypes.byref(header), 0, ctypes.byref(bits), None, 0)
         try:
@@ -142,13 +130,15 @@ class Overlay:
         self.canvas.pack(fill="both", expand=True)
         self.scale = self._scale()
         self.u = max(2, round(3 * self.scale))
-        self.font = tkfont.Font(family="Segoe UI", size=11, weight="bold")
         self.place = None              # the current layout; None while hidden
         self.flight = None             # (from x, from y, to x, to y, start time)
         self.until = 0.0
         self.yours = 0                 # the window you were typing in: it keeps the keyboard
         self.margin = round(MARGIN * self.scale)
         self.figure = Figure()
+        self.balloon = Figure()
+        self.writer = bubble.Writer(self.scale)
+        self.said = None               # where the bubble's picture goes, from the layout's corner
         left = sprite3d.pick(sprite3d.read(), self.scale)
         self.art = {False: left, True: sprite3d.mirrored(left)}   # by flip: pointing left, pointing right
         self.trail = []                # (screen x, screen y, born, seed) of each asterisk still alive
@@ -178,6 +168,7 @@ class Overlay:
                 command = self.commands.get_nowait()
                 if command is None:
                     self.figure.close()
+                    self.balloon.close()
                     self.root.destroy()
                     return
                 try:
@@ -207,6 +198,7 @@ class Overlay:
     def hide(self) -> None:
         self.canvas.delete("all")                           # all see-through: gone, and nothing to click through
         self.figure.hide()
+        self.balloon.hide()
         self.place = None
         self.trail = []
 
@@ -225,35 +217,19 @@ class Overlay:
 
     def draw(self, text: str, spot: tuple[int, int]) -> None:
         u = self.u
-        c = self.canvas
-        c.delete("all")
+        self.canvas.delete("all")
         left = self.art[False]
-        pad = 2 * u
-        if text:
-            lines_w = min(self.font.measure(text), int(BUBBLE_WIDTH * self.scale))
-            probe = c.create_text(0, 0, text=text, font=self.font, width=lines_w, anchor="nw")
-            x0, y0, x1, y1 = c.bbox(probe)
-            c.delete(probe)
-            bubble = (x1 - x0 + 2 * pad, y1 - y0 + 2 * pad)
-        else:
-            bubble = (0, 0)
-        area = self._screen()
-        self.place = layout(spot, area, (left.width, left.height), bubble, u, tip=left.tip)
-        m = self.margin
+        ink, size = self.writer.ink(text, int(BUBBLE_WIDTH * self.scale)) if text else (b"", (0, 0))
+        self.place = layout(spot, self._screen(), (left.width, left.height),
+                            bubble.body(size, self.scale) if text else (0, 0), u, tip=left.tip)
         self.figure.paint(self.art[self.place["flip"]])
         if text:
-            bx, by = self.place["bubble"][0] + m, self.place["bubble"][1] + m
-            bw, bh = bubble
-            tail_x = bx + (bw - 6 * u if self.place["flip"] else 6 * u)      # a small tail toward the Cody
-            tail = (by, by - 2 * u) if self.place["below"] else (by + bh, by + bh + 2 * u)
-            ink = max(2, u // 2)
-            c.create_polygon(tail_x - 2 * u, tail[0], tail_x + 2 * u, tail[0], tail_x, tail[1],
-                             fill=COLOR["bubble"], outline=COLOR["ink"], width=ink)
-            c.create_polygon(rounded(bx, by, bx + bw, by + bh, min(4 * u, bh / 2)), smooth=True,
-                             fill=COLOR["bubble"], outline=COLOR["ink"], width=ink)
-            c.create_line(tail_x - 2 * u + ink, tail[0], tail_x + 2 * u - ink, tail[0], fill=COLOR["bubble"], width=ink + 1)
-            c.create_text(bx + pad, by + pad, text=text, font=self.font, fill=COLOR["ink"], anchor="nw",
-                          width=bw - 2 * pad)
+            picture, start = bubble.compose(ink, size, self.scale, u, self.place["flip"], self.place["below"])
+            self.balloon.paint(picture)
+            self.said = (self.place["bubble"][0] - start[0], self.place["bubble"][1] - start[1])
+        else:
+            self.balloon.hide()
+            self.said = None
 
     def sparkle(self, now: float, x: float, y: float) -> None:
         """The trail: tiny asterisks left where the Cody just was; each one shrinks until it is gone."""
@@ -301,6 +277,8 @@ class Overlay:
             self.sparkle(now, x - m, y - m)
         self.root.geometry(f"{self.place['w'] + 2 * m}x{self.place['h'] + 2 * m}+{round(x) - m}+{round(y) - m}")
         self.figure.move(round(x) + self.place["sprite"][0], round(y) + self.place["sprite"][1])
+        if self.said:
+            self.balloon.move(round(x) + self.said[0], round(y) + self.said[1])
 
 
 def read_commands(commands: queue.Queue) -> None:
