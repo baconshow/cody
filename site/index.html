@@ -3,263 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hey Cody · Claude Code, out of the window</title>
-  <meta name="description" content="Hey Cody gives Claude Code ears, a voice and a face. Say what you want and the real Claude Code on your computer does it. Free, open source, no API key, nothing leaves your computer.">
-  <meta property="og:title" content="Hey Cody · Claude Code, out of the window">
-  <meta property="og:description" content="Say what you want. The real Claude Code on your computer does it, then comes to get you when it is done.">
+  <title>Hey Cody · Claude Code, out of the terminal</title>
+  <meta name="description" content="Hey Cody gives the Claude Code in your terminal ears, a voice and a face. Talk to real sessions, direct your agents and keep track of the work away from the keyboard. Free, open source, no API key.">
+  <meta property="og:title" content="Hey Cody · Claude Code, out of the terminal">
+  <meta property="og:description" content="Talk to the real Claude Code on your computer. It does the work, then comes to get you when it is done.">
   <meta property="og:image" content="https://cody.pet/media/feature-graphic.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="pt-BR" href="https://cody.pet/pt.html">
+  <link rel="alternate" hreflang="en" href="https://cody.pet/">
   <link rel="icon" href="icon.png">
   <script type="importmap">
   { "imports": { "three": "./app/vendor/three/build/three.module.js", "three/": "./app/vendor/three/" } }
   </script>
-  <style>
-    @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin.woff2") format("woff2"); font-display: swap;
-      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
-    @font-face { font-family: "Varela Round"; src: url("fonts/varelaround-latin-ext.woff2") format("woff2"); font-display: swap;
-      unicode-range: U+0100-02AF, U+1E00-1EFF, U+2020, U+20A0-20AB, U+20AD-20CF, U+2113, U+2C60-2C7F, U+A720-A7FF; }
-    :root { color-scheme: light; --bg: #f4efe4; --panel: #fbf8f1; --panel-2: #ffffff; --line: #e2d9c7;
-      --ink: #1f1a14; --ink-2: #6b6257; --accent: #d95a14; --button: #ff8a3d; --button-2: #ff9d5c; --on-button: #1f1a14;
-      --nav: rgba(251, 248, 241, 0.8); --head-a: #1f1a14; --head-b: #7a6f62; --glow: 0.5;
-      --shadow: rgba(60, 40, 16, 0.08); --mono: ui-monospace, "Cascadia Mono", Consolas, Menlo, monospace;
-      --ease: cubic-bezier(0.16, 1, 0.3, 1); }
-    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --bg: #1b1a18; --panel: #242321;
-      --panel-2: #2c2a28; --line: #3b3936; --ink: #f4efe4; --ink-2: #a8a094; --accent: #ff8a3d; --nav: rgba(36, 35, 33, 0.8);
-      --head-a: #ffffff; --head-b: #a8a094; --glow: 0.22; --shadow: rgba(0, 0, 0, 0.3); } }
-    :root[data-theme="dark"] { color-scheme: dark; --bg: #1b1a18; --panel: #242321; --panel-2: #2c2a28; --line: #3b3936;
-      --ink: #f4efe4; --ink-2: #a8a094; --accent: #ff8a3d; --nav: rgba(36, 35, 33, 0.8); --head-a: #ffffff; --head-b: #a8a094;
-      --glow: 0.22; --shadow: rgba(0, 0, 0, 0.3); }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; overflow-x: clip; }
-    body { margin: 0; overflow-x: hidden; transition: background-color 700ms var(--ease), color 700ms var(--ease); background: var(--bg); color: var(--ink); font: 16px/24px "Varela Round", ui-rounded, system-ui, sans-serif;
-      -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
-    .skip { position: absolute; left: 16px; top: -64px; background: var(--ink); color: var(--bg); padding: 8px 12px; border-radius: 8px;
-      transition: top 400ms var(--ease); z-index: 20; }
-    .skip:focus { top: 16px; }
-    .wrap { max-width: 1320px; margin: 0 auto; padding-inline: 32px; }
-    section { padding-block: 96px; }
-    h1, h2, h3, p { margin: 0; font-weight: 400; }
-    h1, h2 { text-wrap: balance; }
-    p { text-wrap: pretty; }
-
-    nav { position: sticky; top: 16px; z-index: 10; width: calc(100% - 48px); max-width: 1120px; min-height: 64px; margin: 16px auto 0; justify-content: space-between; box-shadow: 0 8px 32px var(--shadow);
-      display: flex; align-items: center; gap: 16px; padding: 8px 12px 8px 24px; border-radius: 24px;
-      background: var(--nav); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); border: 1px solid var(--line); }
-    nav .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; font-size: 20px; line-height: 28px; }
-    nav .side { display: flex; align-items: center; gap: 8px; }
-    nav .brand img { width: 32px; height: 32px; border-radius: 8px; }
-    nav .links { display: flex; gap: 24px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-    nav .links a { text-decoration: none; transition: color 400ms var(--ease); }
-    nav .links a:hover { color: var(--ink); }
-    @media (max-width: 860px) { nav .links { display: none; } nav { width: calc(100% - 32px); padding-left: 16px; } }
-
-    .button { display: inline-block; padding: 8px 16px; border-radius: 9999px; background: var(--button); color: var(--on-button);
-      text-decoration: none; font-size: 16px; line-height: 24px; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
-    .button:hover { background: var(--button-2); transform: translateY(-2px); }
-    .button:active { transform: scale(0.98); }
-    .button.small { font-size: 14px; line-height: 20px; padding: 8px 12px; }
-    .button.big { padding: 12px 24px; min-height: 48px; font-size: 18px; line-height: 24px; box-shadow: 0 8px 32px var(--shadow); }
-    .button.ghost { background: transparent; color: var(--ink-2); border: 1px dashed var(--line); cursor: default; box-shadow: none; }
-    .button.ghost:hover { background: transparent; transform: none; }
-
-    .hero { position: relative; padding-block: 96px 64px; text-align: center; }
-    /* two soft lights drifting behind the hero, in Cody's orange */
-    .glow { position: absolute; inset: -160px 0 auto 0; height: 720px; z-index: -1; pointer-events: none; overflow: visible; }
-    .glow i { position: absolute; width: 560px; height: 560px; border-radius: 50%; filter: blur(96px); opacity: var(--glow);
-      background: #ffb37d; animation: drift 26s var(--ease) infinite alternate; }
-    .glow i:first-child { left: 4%; top: 0; }
-    .glow i:last-child { right: 2%; top: 160px; background: #ffd9a8; animation-duration: 34s; animation-direction: alternate-reverse; }
-    @keyframes drift { from { transform: translate(0, 0) scale(1); } to { transform: translate(120px, 64px) scale(1.2); } }
-    .theme { width: 36px; height: 36px; border-radius: 9999px; border: 1px solid var(--line); background: transparent; color: var(--ink);
-      font: inherit; cursor: pointer; transition: transform 500ms var(--ease), background-color 500ms var(--ease); }
-    .theme:hover { background: var(--panel-2); transform: rotate(24deg); }
-    .theme:active { transform: scale(0.94); }
-    .hero h1 { max-width: 1080px; margin: 0 auto; font-size: clamp(40px, 6.6vw, 96px); line-height: 1.02; letter-spacing: -0.035em;
-      background: linear-gradient(90deg, var(--head-a), var(--head-b)); -webkit-background-clip: text; background-clip: text; color: transparent;
-      padding-bottom: 8px; }
-    .hero .sub { max-width: 760px; margin: 32px auto 32px; font-size: 24px; line-height: 32px; color: var(--ink-2); }
-    .hero .sub b { color: var(--ink); font-weight: 400; }
-    .hero .note { margin-top: 12px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-    .proof { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 32px auto 0; padding: 0; list-style: none; }
-    .proof li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 9999px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-    .shots { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; max-width: 880px; margin: 64px auto 0; }
-    .shots img, .card img, .phone img { display: block; width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--line); }
-    .caption { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--ink-2); text-align: center; }
-    @media (max-width: 720px) { .shots { grid-template-columns: 1fr; } section { padding-block: 64px; } }
-
-    .turn { text-align: center; }
-    .turn p { max-width: 960px; margin: 0 auto; font-size: 30px; line-height: 36px; color: var(--ink-2); }
-    .turn p + p { margin-top: 16px; color: var(--ink); font-size: 48px; line-height: 1.1; }
-
-    .head { max-width: 880px; margin-bottom: 48px; }
-    .head h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
-    .head h2 span, .phone h2 span, .end h2 span { color: var(--ink-2); }
-    .eyebrow { display: block; margin-bottom: 16px; font: 12px/16px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); }
-    .head p { margin-top: 16px; font-size: 20px; line-height: 28px; color: var(--ink-2); }
-
-    .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-    .card { background: var(--panel); border: 1px solid var(--line); border-radius: 32px; padding: 8px 8px 24px; box-shadow: 0 8px 32px var(--shadow); }
-    .card img { border-radius: 24px; }
-    .card h3 { margin: 24px 16px 8px; font-size: 24px; line-height: 32px; }
-    .card h3 span { color: var(--accent); }
-    .card p { margin: 0 16px; color: var(--ink-2); }
-    @media (max-width: 1100px) { .cards { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } .turn p { font-size: 24px; line-height: 32px; } .turn p + p { font-size: 30px; line-height: 36px; } .hero .sub { font-size: 20px; line-height: 28px; } .wrap { padding-inline: 24px; } }
-
-    .say { display: grid; gap: 12px; padding: 0; margin: 0; list-style: none; }
-    .say li { display: grid; grid-template-columns: 5fr 7fr; gap: 24px; align-items: center; padding: 16px 24px;
-      background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
-      transition: background-color 500ms var(--ease), transform 500ms var(--ease); }
-    .say li:hover { background: var(--panel-2); transform: translateX(4px); }
-    .say q { font-size: 18px; line-height: 28px; quotes: "\201C" "\201D"; }
-    .say span { color: var(--ink-2); }
-    @media (max-width: 720px) { .say li { grid-template-columns: 1fr; gap: 4px; } }
-
-    .phone { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
-    .phone h2 { font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
-    .phone p { margin-top: 16px; font-size: 18px; line-height: 28px; color: var(--ink-2); }
-    @media (max-width: 860px) { .phone { grid-template-columns: 1fr; gap: 32px; } }
-    #harness .say li { grid-template-columns: 1fr; gap: 4px; }
-
-    .tagline { padding-block: 96px; }
-    .tagline p { max-width: 1120px; margin: 0 auto; font-size: clamp(30px, 5vw, 72px); line-height: 1.06; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
-    .tagline .w { opacity: 0.28; transition: opacity 700ms var(--ease); }
-    .tagline .w.on { opacity: 1; }
-
-    .bill { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .bill div { padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; }
-    .bill h3 { font-size: 20px; line-height: 28px; color: var(--accent); }
-    .bill p { margin-top: 8px; color: var(--ink-2); }
-    @media (max-width: 900px) { .bill { grid-template-columns: 1fr 1fr; } }
-    @media (max-width: 520px) { .bill { grid-template-columns: 1fr; } }
-
-    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 0; margin: 0; list-style: none; counter-reset: step; }
-    .steps li { counter-increment: step; padding: 24px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; color: var(--ink-2); }
-    .steps li::before { content: counter(step); display: block; margin-bottom: 12px; font-size: 36px; line-height: 40px; color: var(--accent); }
-    .steps b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
-    @media (max-width: 720px) { .steps { grid-template-columns: 1fr; } }
-
-    .sheet { position: relative; padding: 48px 32px 80px; border: 1px solid var(--line); border-radius: 4px;
-      background-image: linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 25% 100%; }
-    .sheet::before, .sheet::after { content: ""; position: absolute; width: 24px; height: 24px; border: 1px solid var(--ink-2); }
-    .sheet::before { left: -1px; top: -1px; border-right: 0; border-bottom: 0; }
-    .sheet::after { right: -1px; bottom: -1px; border-left: 0; border-top: 0; }
-    .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 32px 64px; align-items: start; }
-    details { border: 1px solid var(--line); border-radius: 16px; background: var(--panel); box-shadow: 0 8px 32px var(--shadow);
-      transition: transform 700ms var(--ease); }
-    .faq details:nth-child(4n+1) { transform: rotate(-2deg); }
-    .faq details:nth-child(4n+2) { transform: rotate(1.5deg) translateY(32px); }
-    .faq details:nth-child(4n+3) { transform: rotate(1deg); }
-    .faq details:nth-child(4n+4) { transform: rotate(-1.5deg) translateY(32px); }
-    .faq details:hover, .faq details[open], .faq details:focus-within { transform: none; }
-    summary { padding: 24px; cursor: pointer; font-size: 24px; line-height: 32px; list-style: none; }
-    summary::-webkit-details-marker { display: none; }
-    summary small { display: flex; justify-content: space-between; margin-bottom: 24px; padding-bottom: 12px; border-bottom: 1px solid var(--line);
-      font: 12px/16px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-2); }
-    summary small::after { content: "+"; font-size: 16px; color: var(--accent); transition: transform 500ms var(--ease); }
-    details[open] summary small::after { transform: rotate(45deg); }
-    details p { padding: 0 24px 24px; color: var(--ink-2); }
-    @media (max-width: 860px) { .faq { grid-template-columns: 1fr; gap: 16px; } .faq details:nth-child(n) { transform: none; }
-      .sheet { padding: 24px 16px; background-image: none; } summary { font-size: 20px; line-height: 28px; } }
-    .free { text-align: center; }
-    .free h2 { max-width: 960px; margin: 0 auto; font-size: clamp(32px, 4.2vw, 60px); line-height: 1.05; letter-spacing: -0.03em; }
-    .free h2 span { color: var(--ink-2); }
-    .free > p { max-width: 680px; margin: 24px auto 0; font-size: 20px; line-height: 28px; color: var(--ink-2); }
-    .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; max-width: 760px; margin: 48px auto 0; }
-    .choose div { padding: 32px 24px; border: 1px solid var(--line); border-radius: 32px; background: var(--panel); box-shadow: 0 8px 32px var(--shadow); }
-    .choose strong { display: block; font-weight: 400; font-size: 60px; line-height: 1; letter-spacing: -0.03em; }
-    .choose p { margin: 12px 0 24px; color: var(--ink-2); }
-    @media (max-width: 620px) { .choose { grid-template-columns: 1fr; } }
-    button.button { border: 0; font: inherit; cursor: pointer; }
-    .thanks { width: min(440px, calc(100vw - 32px)); padding: 32px 24px 24px; border: 1px solid var(--line); border-radius: 32px;
-      background: var(--panel); color: var(--ink); text-align: center; box-shadow: 0 24px 80px var(--shadow); }
-    .thanks::backdrop { background: rgba(20, 16, 12, 0.55); backdrop-filter: blur(6px); }
-    .thanks h3 { font-weight: 400; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; }
-    .thanks > p { margin: 8px 0 24px; color: var(--ink-2); }
-    .thanks .close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 9999px;
-      background: transparent; color: var(--ink-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
-    .thanks .close:hover { background: var(--panel-2); color: var(--ink); }
-    .thanks .way { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-    .thanks .way + .way { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
-    .thanks .way small { font: 12px/16px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); }
-    .thanks .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-    .thanks .chips button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 9999px; background: transparent;
-      color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: background 300ms var(--ease); }
-    .thanks .chips button[aria-pressed="true"] { background: var(--button); border-color: var(--button); color: var(--on-button); }
-    .thanks img { width: 208px; height: 208px; border-radius: 16px; background: #fff; }
-    .thanks .hint { min-height: 20px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-    .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
-    .extra div { padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink-2); }
-    .extra b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
-    .extra small { display: block; margin-bottom: 8px; font-size: 12px; line-height: 16px; color: var(--accent); }
-    @media (max-width: 720px) { .extra { grid-template-columns: 1fr; } }
-
-    .end { text-align: center; }
-    .end h2 { max-width: 960px; margin: 0 auto 32px; font-size: clamp(36px, 5.4vw, 80px); line-height: 1.02; letter-spacing: -0.035em; }
-
-    footer { padding-block: 48px; border-top: 1px solid var(--line); color: var(--ink-2); font-size: 14px; line-height: 20px; }
-    footer .row { display: flex; flex-wrap: wrap; gap: 8px 24px; margin-bottom: 16px; }
-    footer a { text-decoration: none; transition: color 400ms var(--ease); }
-    footer a:hover { color: var(--ink); }
-
-    /* the Cody that lives in the corner, and the stage it opens: voice first, like the app */
-    .buddy { position: fixed; right: 8px; bottom: 0; z-index: 12; width: 248px; padding: 0; border: 0; background: none; cursor: pointer;
-      color: var(--ink-2); font: inherit; font-size: 12px; line-height: 16px; text-align: center;
-      transition: transform 700ms var(--ease); filter: drop-shadow(0 8px 16px var(--shadow)); }
-    .buddy:hover { transform: translateY(-4px) scale(1.04); }
-    .buddy:active { transform: scale(0.98); }
-    .cody-svg { display: block; width: 100%; height: auto; overflow: visible; }
-    .cody-3d { display: block; width: 100%; aspect-ratio: 1; }
-    .stage .cody-3d { aspect-ratio: 4 / 3; }
-    .has-3d .cody-svg { display: none; }
-    .cody-svg .head { transform-box: fill-box; transform-origin: 50% 80%; transition: transform 300ms var(--ease); }
-    .cody-svg .face { transition: transform 200ms var(--ease); }
-    .cody-svg .eye { transform-box: fill-box; transform-origin: 50% 50%; animation: blink 5.2s infinite; }
-    .cody-svg .sprout { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 4.6s var(--ease) infinite alternate; }
-    @keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.08); } }
-    @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(6deg); } }
-    @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3%); } }
-    @keyframes ponder { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-    .listening .cody-svg .sprout { animation-duration: 0.9s; }
-    .thinking .cody-svg { animation: ponder 1.6s var(--ease) infinite; }
-    .speaking .cody-svg { animation: hop 0.42s var(--ease) infinite; }
-    .speaking .cody-svg .eye { animation: blink 0.5s infinite; }
-    .stage { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px;
-      padding: 96px 24px 96px; background: #0b0a09; color: #f4efe4; opacity: 0; pointer-events: none; transition: opacity 500ms var(--ease); }
-    .stage.open { opacity: 1; pointer-events: auto; }
-    .stage .big { width: min(720px, 86vw, 76vh); padding: 0; border: 0; background: none; cursor: pointer; filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.6)); }
-    .stage .close { position: absolute; top: 24px; right: 24px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
-      color: #f4efe4; font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: background-color 500ms var(--ease); }
-    .stage .close:hover { background: #2c2a28; }
-    .stage .heard { min-height: 20px; max-width: 680px; font-size: 14px; line-height: 20px; color: #a8a094; text-align: center; }
-    .stage .said { min-height: 96px; max-width: 760px; font-size: 24px; line-height: 32px; text-align: center; text-wrap: balance; }
-    .stage .status { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #242321;
-      font-size: 14px; line-height: 20px; }
-    .stage .status i { width: 8px; height: 8px; border-radius: 50%; background: #6b6257; transition: background-color 400ms var(--ease); }
-    .stage.listening .status i { background: #45aa34; }
-    .stage.thinking .status i, .stage.speaking .status i { background: #ff8a3d; }
-    .stage form { display: flex; gap: 8px; width: min(480px, 100%); }
-    .stage input { flex: 1; min-width: 0; padding: 8px 16px; border: 1px solid #3b3936; border-radius: 9999px; background: #1b1a18; color: #f4efe4; font: inherit; font-size: 16px; line-height: 24px; }
-    .stage .note { position: absolute; bottom: 16px; left: 24px; right: 24px; margin: 0; font-size: 12px; line-height: 16px; color: #6b6257; text-align: center; }
-    @media (max-width: 520px) { .buddy { right: 0; bottom: 0; width: 160px; } .stage .said { font-size: 20px; line-height: 28px; } }
-    #field { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none; }
-    .rise { opacity: 0; transform: translateY(64px); filter: blur(12px);
-      transition: opacity 900ms var(--ease), transform 900ms var(--ease), filter 900ms var(--ease); }
-    .rise.in { opacity: 1; transform: none; filter: none; }
-    @media (prefers-reduced-motion: reduce) {
-      html { scroll-behavior: auto; }
-      .rise { opacity: 1; transform: none; filter: none; transition: none; }
-      .tagline .w { opacity: 1; transition: none; }
-      .button, .say li, .theme, body { transition: none; }
-      .glow i { animation: none; }
-      details, .buddy, .stage { transition: none; }
-      .cody-svg, .cody-svg .eye, .cody-svg .sprout { animation: none !important; }
-      .faq details:nth-child(n) { transform: none; }
-    }
-  </style>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
 <canvas id="field" aria-hidden="true"></canvas>
@@ -268,13 +25,12 @@
   <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="32" height="32">Hey Cody</a>
   <span class="links">
     <a href="#does">What it does</a>
-    <a href="#harness">The harness</a>
     <a href="#say">Say it</a>
-    <a href="#private">Private</a>
-    <a href="#free">Free software</a>
+    <a href="#phone">Your phone</a>
     <a href="#questions">Questions</a>
   </span>
   <span class="side">
+    <a class="lang" href="pt.html" lang="pt-BR" hreflang="pt-BR" aria-label="Página em português">PT</a>
     <button class="theme" id="theme" type="button" aria-label="Switch between light and dark">◐</button>
     <a class="button small" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download ↓</a>
   </span>
@@ -283,60 +39,65 @@
 <main id="main">
   <section class="hero wrap" id="top">
     <div class="glow" aria-hidden="true"><i></i><i></i></div>
-    <h1>Claude Code can build anything.<br>It just can't hear you.</h1>
-    <p class="sub"><b>Hey Cody gives it ears, a voice and a face.</b> Say what you want from the couch, the kitchen or
-      your phone, and the real Claude Code on your computer does it. It drives the whole harness: your sessions, your
-      agents, your tools. Then it comes to get you when it is done.</p>
-    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows ↓</a>
-    <p class="note">Free. macOS and Linux <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">from source</a>.</p>
+    <h1>Claude Code could do anything.<br>Except hear you. <span class="beat">Until yesterday.</span></h1>
+    <p class="sub"><b>Hey Cody gives the Claude Code in your terminal ears, a voice and a face.</b> Talk to real
+      sessions, direct your agents, use the tools you connected and keep track of the work without being chained to
+      your keyboard.</p>
+    <p class="sub">More control. Less time staring at a terminal.</p>
+    <div class="get">
+      <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Windows ↓<small>Installer</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">macOS<small>From source</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">Linux<small>From source</small></a>
+    </div>
     <ul class="proof" aria-label="What you do not need">
-      <li>Open source, MIT</li>
+      <li>Free and open source, MIT</li>
       <li>No API key</li>
-      <li>Light on tokens</li>
-      <li>Nothing leaves your computer</li>
+      <li>No Cody account</li>
+      <li>Runs on your machine</li>
     </ul>
     <div class="shots rise">
       <img src="media/cody-at-work.gif" width="360" height="500" alt="Cody reacting to Claude Code: a magnifier while it searches, confetti when the work is done, a spoken request turning into a code change, and Cody asking before a command">
       <img src="media/cody-start-server.gif" width="360" height="500" loading="lazy" alt="Someone says: Cody, start the server. Claude finds the project, reads its port and starts it, and Cody says the server is up on port 8787">
     </div>
-    <p class="caption">The real Cody. The terminals and the cards are drawn, with made up commands.</p>
+    <p class="caption">This is the real Cody. The terminals and the cards are drawn, with sample commands.</p>
   </section>
 
   <section class="turn wrap rise">
-    <p>Every AI lives in a window. You sit in front of it, you type, you wait, you watch.</p>
-    <p>Cody takes Claude Code out of the window.</p>
+    <p>Every AI tool wants you staring at a window. You type. You wait. You check again.</p>
+    <p>Cody lets Claude Code step out of that window.</p>
   </section>
 
   <section class="wrap" id="does">
     <div class="head rise">
-      <span class="eyebrow">01 / What it is</span>
-      <h2>Ears, a voice, eyes and hands. <span>Claude Code with a face.</span></h2>
-      <p>Not a chatbot in a costume. The same agent that edits your files, runs your tests and ships your work.</p>
+      <span class="eyebrow">01 / What it does</span>
+      <h2>Ears, a voice, eyes and hands. <span>A face for Claude Code.</span></h2>
+      <p>Not another chatbot wearing a costume. Cody connects to the real Claude Code on your computer. Same sessions,
+        same files, same tools, same permissions.</p>
     </div>
     <div class="cards">
       <article class="card rise">
         <img src="media/voice.jpg" width="640" height="400" loading="lazy" alt="Cody turned sideways, listening, with its answer written above it">
         <h3><span>Ears.</span> Say "Hey Cody" and talk.</h3>
-        <p>Your words go straight into a real Claude Code session, with your files, your tools and your MCP servers.
-          It answers out loud, in the voice you pick.</p>
+        <p>Your words go straight into a real Claude Code session, with your project files, your tools and your MCP
+          servers. Cody answers out loud, in the voice you pick.</p>
       </article>
       <article class="card rise">
         <img src="media/thinking.jpg" width="640" height="400" loading="lazy" alt="Cody with a thought bubble over its head">
         <h3><span>Eyes.</span> It watches every session.</h3>
-        <p>One is done: Cody cheers. One is stuck waiting for your permission: Cody knocks on the screen and tells
-          you. Stop babysitting the terminal.</p>
+        <p>One is done: Cody cheers. One is waiting for your permission: Cody knocks on the screen and tells you. You
+          do not have to keep every terminal in sight.</p>
       </article>
       <article class="card rise">
         <img src="media/code.jpg" width="640" height="400" loading="lazy" alt="Cody typing on a tiny keyboard in front of a monitor full of code">
-        <h3><span>Hands.</span> It does the work.</h3>
-        <p>It edits the code, starts the server, runs the tests, sets the timer. Say "screenshot" anywhere in the
-          sentence and your screen is on your clipboard.</p>
+        <h3><span>Hands.</span> It gets things moving.</h3>
+        <p>Ask it to edit a file, start a server, set a timer or take a screenshot. Cody also passes instructions from
+          one Claude Code session to another.</p>
       </article>
       <article class="card rise">
         <img src="media/skins.jpg" width="640" height="400" loading="lazy" alt="Three skins: a pumpkin with a witch hat, an aviator with round glasses, the boss with sunglasses and a moustache">
         <h3><span>A face.</span> It redraws itself.</h3>
-        <p>Ask for a mustache, a party hat, a sign with your team's name. Claude draws it and Cody wears it. Or pick a
-          whole new look: a pumpkin, an aviator, the boss.</p>
+        <p>Ask for a mustache, a party hat or a whole new scene. Claude draws it, Cody checks it and wears it. Or pick
+          a skin: a pumpkin, an aviator, the boss.</p>
       </article>
     </div>
   </section>
@@ -346,17 +107,16 @@
       <div class="rise">
         <span class="eyebrow">Your harness, out loud</span>
         <h2>It runs the harness. <span>You just talk.</span></h2>
-        <p>Claude Code is a harness: sessions, subagents, tools, MCP servers, permissions. Cody sits on top of all of
-          it. It sees every session, in a terminal or in Claude Desktop's Code tab, hands a job to another one, and
-          asks you out loud before a command runs.</p>
-        <p>And it knows your Windows. "Hey Cody, open Remote Desktop." Calculator, Notepad, Files, Settings, Task
-          Manager and Remote Desktop open on the spot. Anything else goes to Claude Code, which runs the command when
-          you say yes.</p>
+        <p>Claude Code is more than a prompt box. It has sessions, subagents, tools, MCP servers and permissions. That
+          is the harness. Cody sits on top of it: it sees every session, in a terminal or in Claude Desktop's Code
+          tab, and hands a job from one to another.</p>
+        <p>And it knows your Windows. Calculator, Notepad, Files, Settings, Task Manager and Remote Desktop open on
+          the spot, with no detour through Claude.</p>
       </div>
       <ul class="say rise">
-        <li><q>Tell the payments session to run the tests.</q><span>One session hands the job to another.</span></li>
+        <li><q>Ask the payments session to run the tests.</q><span>Cody sends the instruction to the other session. That session follows its own permissions.</span></li>
         <li><q>Hey Cody, open Remote Desktop.</q><span>The Windows app opens on the spot.</span></li>
-        <li><q>Yes.</q><span>Claude was waiting for your permission. Now it is not.</span></li>
+        <li><q>Yes.</q><span>Claude was waiting for your permission. Cody passes your answer on.</span></li>
       </ul>
     </div>
   </section>
@@ -364,27 +124,44 @@
   <section class="wrap" id="say">
     <div class="head rise">
       <span class="eyebrow">02 / Say it</span>
-      <h2>Just say it. <span>It gets done.</span></h2>
-      <p>You are on the couch. The laptop is across the room. You do not feel like typing. You do not have to.</p>
+      <h2>Just say it. <span>Let Claude do the typing.</span></h2>
+      <p>You are on the couch. The computer is across the room. You have something to ask Claude. You do not have to
+        walk back to the keyboard.</p>
     </div>
     <ul class="say rise">
-      <li><q>Hey Cody, start the server.</q><span>Claude finds the project, reads its port and starts it. Cody tells you it is up.</span></li>
+      <li><q>Hey Cody, start the server.</q><span>Claude finds the project, reads its port and starts it. Cody tells you when it is up.</span></li>
       <li><q>Fix the typo on the login page.</q><span>Claude edits the file in your project.</span></li>
-      <li><q>Open the calculator.</q><span>It opens. No round trip to Claude.</span></li>
-      <li><q>Take a screenshot.</q><span>Your screen, on your clipboard and on your phone, without a round trip to Claude.</span></li>
+      <li><q>Take a screenshot.</q><span>Your screen, on your clipboard and on your phone, with no round trip to Claude.</span></li>
+      <li><q>Check my pending payments.</q><span>Claude looks it up with the MCP tools you connected.</span></li>
       <li><q>How much usage do I have left?</q><span>Your five hour window and your week, said out loud.</span></li>
       <li><q>Remind me about the pizza in twelve minutes.</q><span>A timer that rings wherever Cody is open.</span></li>
     </ul>
-    <p class="caption">When Claude wants to run a command, Cody asks you first. Say yes or no.</p>
+    <p class="caption">When Claude asks for permission, Cody asks you. You say yes or no.</p>
   </section>
 
-  <section class="wrap">
+  <section class="wrap" id="work">
+    <div class="head rise">
+      <span class="eyebrow">Built for real work</span>
+      <h2>Some days, <span>a chat window is not enough.</span></h2>
+    </div>
+    <div class="bill rise">
+      <div><h3>Running several projects at once?</h3><p>Cody keeps an eye on every Claude Code session. You stop checking each terminal yourself.</p></div>
+      <div><h3>Working remotely?</h3><p>Your phone becomes the remote control for Claude Code. Your desk does not have to be within reach.</p></div>
+      <div><h3>Working alone, remotely?</h3><p>Never again. Cody notices when a session finishes or needs you, and says so.</p></div>
+      <div><h3>Passing work between agents?</h3><p>Tell one session to ask another to run the tests. No copying instructions between windows.</p></div>
+      <div><h3>Need to show Claude your screen?</h3><p>Ask for a screenshot. Cody takes it on the spot.</p></div>
+      <div><h3>Need more than code?</h3><p>Use the MCP servers and tools already connected to Claude Code. Your work does not stop at the editor.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="phone">
     <div class="phone">
       <div class="rise">
-        <span class="eyebrow">03 / Anywhere in the house</span>
+        <span class="eyebrow">03 / Anywhere</span>
         <h2>Your phone <span>is the remote.</span></h2>
-        <p>Scan one QR code. Now Claude Code is in your pocket: talk to it from the kitchen, send it a photo, get
-          your screen back. It runs on your own private network, so only your own devices get in.</p>
+        <p>Scan one QR code and talk to Claude Code from wherever you are. Send a photo, give an instruction, ask for
+          a screenshot of your computer. It runs on your own private network, so only your own devices get in.</p>
+        <p>Claude Code keeps running on your machine. Your phone is one more way to reach it.</p>
       </div>
       <div class="rise">
         <img src="media/little-window.jpg" width="640" height="400" loading="lazy" alt="Cody in a small window floating over a code editor">
@@ -393,22 +170,23 @@
   </section>
 
   <section class="tagline wrap" aria-label="Why Cody">
-    <p id="tagline">You already pay for the smartest coder in the world. Stop walking to the desk to talk to it.</p>
+    <p id="tagline">You already have a coding agent. You do not need to keep walking back to its desk.</p>
   </section>
 
   <section class="wrap" id="private">
     <div class="head rise">
-      <span class="eyebrow">04 / Yours</span>
-      <h2>No new bill. No new account. <span>No server of ours.</span></h2>
-      <p>Other assistants sell you a plan and route your words through their cloud. Cody has no cloud.</p>
+      <span class="eyebrow">04 / Your setup</span>
+      <h2>Your machine. Your Claude plan. <span>No Cody subscription.</span></h2>
+      <p>Cody runs on your computer and works with the Claude Code you already use. It adds no hosted assistant, no
+        account and no subscription.</p>
     </div>
     <div class="bill rise">
       <div><h3>No new bill</h3><p>Cody runs on the Claude plan you already have. No Cody account, no Cody plan.</p></div>
       <div><h3>Light on tokens</h3><p>Watching costs zero: Cody reads the events Claude Code already writes. A screenshot or a usage check is answered on the spot and never reaches Claude.</p></div>
-      <div><h3>No key needed</h3><p>Nothing to paste to get started. Cody talks with its own sounds or your device's voice.</p></div>
-      <div><h3>Your key, if you want one</h3><p>Want a studio voice? Bring your own ElevenLabs key. It is saved on your computer and used from there.</p></div>
-      <div><h3>No collection</h3><p>Cody collects nothing. Your code and your memory stay on your computer. Your words go to your own Claude Code, on your own Claude subscription. Besides that, only your browser's speech recognition, and ElevenLabs if you bring a key.</p></div>
-      <div><h3>No lock</h3><p>MIT license. Read every line.</p></div>
+      <div><h3>No API key needed</h3><p>Nothing to paste to get started. Cody talks with its own sounds or your device's voice.</p></div>
+      <div><h3>Your own voice, if you want one</h3><p>Want a studio voice? Bring your own ElevenLabs key. It is saved on your computer and used from there.</p></div>
+      <div><h3>No Cody cloud</h3><p>Cody collects nothing. Your words go to your own Claude Code, as if you had typed them. In Chrome, the browser's speech recognition sends your audio to Google. ElevenLabs receives the text it speaks, if you bring a key.</p></div>
+      <div><h3>No lock</h3><p>MIT license. Read it, change it, make it yours.</p></div>
     </div>
   </section>
 
@@ -419,7 +197,7 @@
       <p>You need <a href="https://code.claude.com">Claude Code</a>, installed and signed in.</p>
     </div>
     <ol class="steps rise">
-      <li><b>Download</b>Open CodySetup.exe. Cody lands in your Start menu and your tray.</li>
+      <li><b>Install Cody</b>On Windows, open CodySetup.exe. On macOS and Linux, <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">run it from source</a>.</li>
       <li><b>Open Cody</b>The first run opens the voice session and walks you through the microphone.</li>
       <li><b>Say "Hey Cody"</b>That is all. The two extras below are yours to add, or not.</li>
     </ol>
@@ -431,35 +209,40 @@
 
   <section class="wrap free" id="free">
     <span class="eyebrow rise">06 / Free software</span>
-    <h2 class="rise">Proudly free software. <span>Free as in freedom, and as in price.</span></h2>
-    <p class="rise">Every line of Cody is open, under the MIT license. Read it, change it, ship your own. That is how
-      the best tools we ever used were made, and it is how this one stays honest.</p>
+    <h2 class="rise">Free to use. <span>Open to change.</span></h2>
+    <p class="rise">Cody is free to download and use. The MIT license lets you read, change and redistribute the code.
+      No trial, no tiers, no locked features.</p>
     <div class="choose rise">
-      <div><strong>Free</strong><p>The whole thing. No trial, no limits.</p>
+      <div><strong>Free</strong><p>The whole thing. No trial, no limits, nothing held back.</p>
         <a class="button" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download ↓</a></div>
       <div><strong>$4.99</strong><p>Built at night, by one person, after work. This is the thank-you button.</p>
-        <span class="button ghost" id="thanks-open" aria-disabled="true">Thanks — soon</span></div>
+        <span class="button ghost" id="thanks-open" aria-disabled="true">Thanks, soon</span></div>
     </div>
   </section>
 
   <section class="wrap" id="questions">
-    <div class="head rise"><span class="eyebrow">07 / Before you make it yours</span><h2>A few useful details.</h2></div>
+    <div class="head rise"><span class="eyebrow">07 / Questions</span><h2>Before you make it yours.</h2></div>
     <div class="sheet rise"><div class="faq">
-      <details><summary><small>What it is</small>Is Cody a chatbot?</summary><p>No. Cody is not an AI of its own. It is a face and a voice for the Claude Code session already on your computer: your own Claude Code, on your own Claude subscription. You bring no API key and open no new account.</p></details>
-      <details><summary><small>Usage</small>Does Cody burn my tokens?</summary><p>Watching Claude Code costs nothing. What you say to Cody counts on your Claude plan the same as if you had typed it. Screenshots and usage checks never reach Claude.</p></details>
-      <details><summary><small>What you need</small>Do I need a Claude plan?</summary><p>Yes. Cody drives Claude Code, so you need Claude Code installed and signed in. Cody adds no cost on top.</p></details>
-      <details><summary><small>Other agents</small>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is made for Claude Code only.</p></details>
-      <details><summary><small>Systems</small>Does it work on a Mac?</summary><p>From source today, on macOS and Linux. The installer is for Windows.</p></details>
-      <details><summary><small>Privacy</small>What leaves my computer?</summary><p>Nothing goes to us. What you say goes to Claude Code, as if you had typed it. In Chrome, speech recognition is the browser's own service. A cloud voice, if you choose one, receives the text it speaks.</p></details>
-      <details><summary><small>Permissions</small>Can it run commands without asking?</summary><p>Claude Code's own permissions decide, the same as when you type. When it asks, Cody asks you out loud.</p></details>
+      <details><summary><small>What it is</small>Is Cody a chatbot?</summary><p>No. Cody is not an AI of its own. It is a face and a voice for the Claude Code session already on your computer: your own Claude Code, on your own Claude subscription.</p></details>
+      <details><summary><small>Usage</small>Does Cody use my Claude tokens?</summary><p>Watching Claude Code costs no tokens. What you say to Cody goes to your Claude Code session and counts the same as if you had typed it. Screenshots and usage checks never reach Claude.</p></details>
+      <details><summary><small>What you need</small>Do I need a Claude plan?</summary><p>You need Claude Code installed and signed in. Cody drives the Claude Code session you already use and adds no cost on top.</p></details>
+      <details><summary><small>Other agents</small>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is built for Claude Code.</p></details>
+      <details><summary><small>Systems</small>Does it work on macOS and Linux?</summary><p>Yes, from source. Windows is the only system with an installer today, and a few extras are Windows only.</p></details>
+      <details><summary><small>Privacy</small>What leaves my computer?</summary><p>Nothing goes to Cody's author: no analytics, no telemetry. What you say goes to your own Claude Code, as if you had typed it. In Chrome, the browser's speech recognition sends your audio to Google. A cloud voice, if you choose one, receives the text it speaks.</p></details>
+      <details><summary><small>Permissions</small>Can it run commands without asking?</summary><p>Claude Code's own permissions decide, the same as when you type. When Claude asks, Cody shows you the command and asks out loud. You say yes or no.</p></details>
       <details><summary><small>The warning</small>Why does the voice session show a warning when it starts?</summary><p>Voice uses a Claude Code feature that is still a research preview, so Claude Code asks you to confirm it each time.</p></details>
-      <details><summary><small>Who makes it</small>Is it made by Anthropic?</summary><p>No. Cody is an unofficial fan project.</p></details>
+      <details><summary><small>Who makes it</small>Is Cody made by Anthropic?</summary><p>No. Cody is an independent fan project, not affiliated with or endorsed by Anthropic.</p></details>
     </div></div>
   </section>
 
   <section class="end wrap rise">
-    <h2>Give your Claude Code <span>a face.</span></h2>
-    <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download Cody for Windows ↓</a>
+    <h2>Claude Code has ears now. <span>Give it a face.</span></h2>
+    <div class="get">
+      <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Windows ↓<small>Installer</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">macOS<small>From source</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">Linux<small>From source</small></a>
+    </div>
+    <button class="button alt" type="button" data-talk>Talk to Cody</button>
   </section>
 </main>
 
@@ -507,332 +290,12 @@
 </footer>
 
 <script>
-  (function () {
-    var root = document.documentElement, key = 'cody-site-theme';
-    try { var kept = localStorage.getItem(key); if (kept === 'light' || kept === 'dark') root.dataset.theme = kept; } catch (e) { /* no storage */ }
-    document.getElementById('theme').addEventListener('click', function () {
-      var dark = root.dataset.theme ? root.dataset.theme === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
-      root.dataset.theme = dark ? 'light' : 'dark';
-      try { localStorage.setItem(key, root.dataset.theme); } catch (e) { /* no storage */ }
-    });
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    // the Cody in the corner: its eyes and head follow the pointer; a tap opens the stage, where you talk and it answers
-    (function alive() {
-      var ENDPOINT = 'https://cody-live-901010425057.us-central1.run.app';
-      var DRAWING = '<svg class="cody-svg" viewBox="0 0 132 118" aria-hidden="true"><g class="head">'
-        + '<g class="sprout"><path d="M60 22 C59 14 57 9 54 5" fill="none" stroke="#4a7a2a" stroke-width="4" stroke-linecap="round"/>'
-        + '<ellipse cx="45" cy="7" rx="9" ry="4.5" fill="#45aa34" transform="rotate(-14 45 7)"/>'
-        + '<ellipse cx="64" cy="2" rx="9" ry="4.5" fill="#32952a" transform="rotate(-38 64 2)"/></g>'
-        + '<rect x="24" y="84" width="14" height="30" rx="5" fill="#d9560f"/><rect x="48" y="84" width="14" height="30" rx="5" fill="#d9560f"/>'
-        + '<rect x="72" y="84" width="14" height="30" rx="5" fill="#d9560f"/><rect x="94" y="84" width="14" height="30" rx="5" fill="#d9560f"/>'
-        + '<rect x="112" y="46" width="16" height="24" rx="6" fill="#e8601a"/>'
-        + '<rect x="10" y="20" width="108" height="72" rx="15" fill="#f0661f"/>'
-        + '<rect x="16" y="23" width="96" height="6" rx="3" fill="#f78540" opacity="0.7"/>'
-        + '<g class="face"><g class="eye"><rect x="36" y="34" width="13" height="34" rx="4" fill="#0d0c0c"/><rect x="38.5" y="38" width="4.5" height="4.5" fill="#fff"/></g>'
-        + '<g class="eye"><rect x="80" y="34" width="13" height="34" rx="4" fill="#0d0c0c"/><rect x="82.5" y="38" width="4.5" height="4.5" fill="#fff"/></g></g>'
-        + '</g></svg>';
-      var buddy = document.getElementById('buddy'), stage = document.getElementById('stage'), big = document.getElementById('stage-cody');
-      var heard = document.getElementById('stage-heard'), said = document.getElementById('stage-said'), status = document.getElementById('stage-status');
-      var form = document.getElementById('stage-form'), input = document.getElementById('stage-text');
-      buddy.insertAdjacentHTML('afterbegin', DRAWING);
-      big.innerHTML = DRAWING;
-      var bodies = [buddy.querySelector('svg'), big.querySelector('svg')];
-
-      // eyes and head turn to the pointer
-      window.addEventListener('pointermove', function (e) {
-        bodies.forEach(function (svg) {
-          var box = svg.getBoundingClientRect();
-          if (!box.width) return;
-          var dx = (e.clientX - (box.left + box.width / 2)) / window.innerWidth, dy = (e.clientY - (box.top + box.height / 2)) / window.innerHeight;
-          dx = Math.max(-1, Math.min(1, dx * 2.4)); dy = Math.max(-1, Math.min(1, dy * 2.4));
-          svg.querySelector('.face').style.transform = 'translate(' + (dx * 7).toFixed(1) + 'px,' + (dy * 5).toFixed(1) + 'px)';
-          svg.querySelector('.head').style.transform = 'rotate(' + (dx * 5).toFixed(1) + 'deg)';
-        });
-      }, { passive: true });
-
-      var Recognizer = window.SpeechRecognition || window.webkitSpeechRecognition;
-      var history = [], busy = false, hearing = null, open = false;
-      function mood(name, text) {
-        ['listening', 'thinking', 'speaking'].forEach(function (m) { stage.classList.toggle(m, m === name); buddy.classList.toggle(m, m === name); });
-        status.textContent = text;
-        document.dispatchEvent(new CustomEvent('cody-mood', { detail: name }));
-      }
-      function rest() { mood('', Recognizer ? 'Tap Cody and talk' : 'Type to Cody'); }
-      function listen() {
-        if (!open || busy || hearing || !Recognizer) return;
-        var session = new Recognizer();
-        session.lang = navigator.language || 'en-US';
-        session.interimResults = true;
-        session.onstart = function () { mood('listening', 'Listening'); };
-        session.onresult = function (e) {
-          var result = e.results[e.results.length - 1];
-          heard.textContent = result[0].transcript;
-          if (result.isFinal) ask(result[0].transcript.trim());
-        };
-        session.onerror = function (e) {
-          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { form.hidden = false; status.textContent = 'The microphone is blocked. Type to Cody.'; }
-        };
-        session.onend = function () { hearing = null; if (!busy && !stage.classList.contains('speaking')) rest(); };
-        hearing = session;
-        try { session.start(); } catch (error) { hearing = null; }
-      }
-      function speak(text) {
-        said.textContent = text;
-        if (!window.speechSynthesis || !open) { rest(); return; }
-        var line = new SpeechSynthesisUtterance(text);
-        line.lang = navigator.language || 'en-US';
-        line.onstart = function () { mood('speaking', 'Cody is talking'); };
-        line.onend = line.onerror = function () { rest(); listen(); };       // then it listens again: a conversation
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(line);
-      }
-      function ask(text) {
-        if (busy || !text) return;
-        busy = true;
-        if (hearing) { try { hearing.stop(); } catch (error) { /* already stopped */ } }
-        heard.textContent = text; said.textContent = '';
-        mood('thinking', 'Thinking');
-        fetch(ENDPOINT + '/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ text: text, history: history.slice(-6) }) })
-          .then(function (response) { return response.json().then(function (body) { return { ok: response.ok, body: body }; }); })
-          .then(function (result) {
-            var answer = result.ok ? result.body.text : (result.body.error || 'Cody is asleep right now. Try again in a while.');
-            if (result.ok) history.push({ role: 'user', text: text }, { role: 'assistant', text: answer });
-            busy = false;
-            speak(answer);
-          })
-          .catch(function () { busy = false; said.textContent = 'Cody could not be reached. Check your connection and try again.'; rest(); });
-      }
-      function show(on) {
-        open = on;
-        if (on) {
-          stage.hidden = false; form.hidden = Boolean(Recognizer);
-          requestAnimationFrame(function () { stage.classList.add('open'); });
-          document.dispatchEvent(new CustomEvent('cody-stage', { detail: true }));
-          if (!said.textContent) said.textContent = 'Hi, I am Cody. Ask me what I can do with your Claude Code.';
-          rest(); listen();                                  // the tap that opened it lets the microphone start
-          (Recognizer ? big : input).focus();
-        } else {
-          stage.classList.remove('open');
-          document.dispatchEvent(new CustomEvent('cody-stage', { detail: false }));
-          if (hearing) { try { hearing.abort(); } catch (error) { /* already stopped */ } }
-          if (window.speechSynthesis) window.speechSynthesis.cancel();
-          setTimeout(function () { if (!open) stage.hidden = true; }, 500);
-          rest(); buddy.focus();
-        }
-      }
-      buddy.addEventListener('click', function () { show(true); });
-      big.addEventListener('click', function () {
-        if (stage.classList.contains('speaking') && window.speechSynthesis) { window.speechSynthesis.cancel(); return; }
-        listen();
-      });
-      document.getElementById('stage-close').addEventListener('click', function () { show(false); });
-      stage.addEventListener('keydown', function (e) { if (e.key === 'Escape') show(false); });
-      form.addEventListener('submit', function (e) { e.preventDefault(); var text = input.value.trim(); input.value = ''; ask(text); });
-    })();
-
-    // the background: a quiet grid of little asterisks; the ones near the pointer grow, warm up and turn
-    (function field() {
-      var canvas = document.getElementById('field'), ctx = canvas.getContext && canvas.getContext('2d');
-      if (!ctx) return;
-      var STEP = 88, REACH = 260, RAYS = 6, stars = [], w = 0, h = 0, mouse = { x: -999, y: -999 }, frame = 0, clock = 0;
-      function size() {
-        var ratio = Math.min(window.devicePixelRatio || 1, 2);
-        w = window.innerWidth; h = window.innerHeight;
-        canvas.width = w * ratio; canvas.height = h * ratio;
-        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-        stars = [];
-        for (var row = 0, y = STEP / 2; y < h + STEP; y += STEP, row += 1) {
-          for (var x = (row % 2 ? STEP : STEP / 2); x < w + STEP; x += STEP) {
-            stars.push({ x: x, y: y, seed: ((x * 13 + y * 7) % 628) / 100, heat: 0 });
-          }
-        }
-        draw();
-      }
-      function star(x, y, radius, turn) {
-        ctx.beginPath();
-        for (var i = 0; i < RAYS; i += 1) {
-          var angle = turn + i * Math.PI / (RAYS / 2);
-          ctx.moveTo(x, y);
-          ctx.lineTo(x + Math.cos(angle) * radius, y + Math.sin(angle) * radius);
-        }
-        ctx.stroke();
-      }
-      function draw() {
-        var style = getComputedStyle(root), ink = style.getPropertyValue('--ink-2').trim(), hot = style.getPropertyValue('--button').trim();
-        ctx.clearRect(0, 0, w, h);
-        ctx.lineCap = 'round';
-        for (var i = 0; i < stars.length; i += 1) {
-          var d = stars[i];
-          var near = Math.max(0, 1 - Math.hypot(d.x - mouse.x, d.y - mouse.y) / REACH);
-          d.heat += (near * near - d.heat) * 0.08;                    // warms up fast, cools down slowly
-          var breath = 0.5 + 0.5 * Math.sin(clock * 2 + d.seed);      // each one twinkles on its own beat
-          ctx.globalAlpha = 0.1 + breath * 0.1 + d.heat * 0.75;
-          ctx.strokeStyle = d.heat > 0.04 ? hot : ink;
-          ctx.lineWidth = 1.25 + d.heat * 1.5;
-          star(d.x, d.y, 3.5 + breath + d.heat * 9, d.seed + clock * 0.3 + d.heat * 1.6);
-        }
-        ctx.globalAlpha = 1;
-      }
-      function tick() { clock += 0.006; draw(); frame = requestAnimationFrame(tick); }
-      function run() { cancelAnimationFrame(frame); if (!still && !document.hidden) frame = requestAnimationFrame(tick); }
-      window.addEventListener('resize', size, { passive: true });
-      window.addEventListener('pointermove', function (e) { mouse.x = e.clientX; mouse.y = e.clientY; if (still) { for (var k = 0; k < 24; k += 1) draw(); } }, { passive: true });
-      document.addEventListener('visibilitychange', run);
-      new MutationObserver(draw).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-      size(); run();
-    })();
-
-    var rise = document.querySelectorAll('.rise');
-    var line = document.getElementById('tagline');
-    var words = line.textContent.trim().split(/\s+/);
-    line.textContent = '';
-    words.forEach(function (text, i) {
-      var span = document.createElement('span');
-      span.className = 'w';
-      span.textContent = text;
-      line.appendChild(span);
-      if (i < words.length - 1) line.appendChild(document.createTextNode(' '));
-    });
-    var spans = line.querySelectorAll('.w');
-    if (still || !('IntersectionObserver' in window)) {
-      rise.forEach(function (el) { el.classList.add('in'); });
-      spans.forEach(function (el) { el.classList.add('on'); });
-      return;
-    }
-    var seen = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) { entry.target.classList.add('in'); seen.unobserve(entry.target); }
-      });
-    }, { rootMargin: '0px 0px -10% 0px' });
-    rise.forEach(function (el) { seen.observe(el); });
-
-    // the tagline lights up word by word while it crosses the middle of the screen
-    var waiting = false;
-    function light() {
-      waiting = false;
-      var box = line.getBoundingClientRect();
-      var start = window.innerHeight * 0.85, end = window.innerHeight * 0.35;
-      var done = (start - box.top) / (start - end + box.height);
-      var count = Math.round(Math.max(0, Math.min(1, done)) * spans.length);
-      spans.forEach(function (el, i) { el.classList.toggle('on', i < count); });
-    }
-    function ask() { if (!waiting) { waiting = true; requestAnimationFrame(light); } }
-    window.addEventListener('scroll', ask, { passive: true });
-    window.addEventListener('resize', ask, { passive: true });
-    light();
-  })();
+  window.CODY_TEXT = { tap: 'Tap Cody and talk', type: 'Type to Cody', listening: 'Listening', talking: 'Cody is talking',
+    thinking: 'Thinking', blocked: 'The microphone is blocked. Type to Cody.', asleep: 'Cody is asleep right now. Try again in a while.',
+    unreachable: 'Cody could not be reached. Check your connection and try again.',
+    hello: 'Hi, I am Cody. Ask me what I can do with your Claude Code.', thanks: 'Say thanks' };
 </script>
-<script>
-  // the thank-you box: the card link and the Pix codes come from thanks/pay.json, written when the site is published
-  // (tools/thanks.py). Until one of them exists the button stays "soon". Paying happens at the bank or at the card
-  // company: this page never sees a card, a name or an amount.
-  (function () {
-    var slot = document.getElementById('thanks-open'), box = document.getElementById('thanks');
-    if (!slot || !box || !box.showModal || !window.fetch) return;
-    var money = function (cents) { return 'R$ ' + (cents / 100).toFixed(2).replace('.', ','); };
-    fetch('thanks/pay.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (pay) {
-      var card = typeof pay.card === 'string' && pay.card.indexOf('https://buy.stripe.com/') === 0 ? pay.card : '';
-      var pix = (Array.isArray(pay.pix) ? pay.pix : []).filter(function (p) {
-        return p && typeof p.code === 'string' && /^pix-[a-z0-9]+\.svg$/.test(p.image);
-      });
-      if (!card && !pix.length) return;
-      if (card) { document.getElementById('thanks-card').href = card; document.getElementById('thanks-card-way').hidden = false; }
-      if (pix.length) {
-        var way = document.getElementById('thanks-pix-way'), chips = document.getElementById('thanks-chips');
-        var image = document.getElementById('thanks-qr'), hint = document.getElementById('thanks-hint'), chosen = null;
-        var choose = function (p, button) {
-          chosen = p;
-          image.src = 'thanks/' + p.image;
-          hint.textContent = p.cents ? '' : 'Você digita o valor no app do banco.';
-          Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', String(b === button)); });
-        };
-        pix.forEach(function (p) {
-          var b = document.createElement('button');
-          b.type = 'button';
-          b.textContent = p.cents ? money(p.cents) : 'Outro valor';
-          b.addEventListener('click', function () { choose(p, b); });
-          chips.appendChild(b);
-        });
-        choose(pix[Math.min(1, pix.length - 1)], chips.children[Math.min(1, pix.length - 1)]);
-        document.getElementById('thanks-copy').addEventListener('click', function () {
-          var done = function (ok) { hint.textContent = ok ? 'Código copiado. Cole no app do banco.' : 'Não deu para copiar. Use o código QR.'; };
-          if (!navigator.clipboard) return done(false);
-          navigator.clipboard.writeText(chosen.code).then(function () { done(true); }, function () { done(false); });
-        });
-        way.hidden = false;
-        if (/^pt\b/i.test(navigator.language || '')) box.insertBefore(way, document.getElementById('thanks-card-way'));
-      }
-      var open = document.createElement('button');
-      open.type = 'button';
-      open.className = 'button';
-      open.textContent = 'Say thanks';
-      open.addEventListener('click', function () { box.showModal(); });
-      slot.replaceWith(open);
-      document.getElementById('thanks-close').addEventListener('click', function () { box.close(); });
-      box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
-    }).catch(function () { /* the button stays "soon" */ });
-  })();
-</script>
-<script type="module">
-  // the real Cody: the same 3D figure and the same animator as the app, over nothing. The drawing stays until it is
-  // ready, and for good where WebGL is missing.
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const MOOD = { listening: 'listening', thinking: 'thinking', speaking: 'talking' };
-  const hosts = { corner: document.getElementById('buddy'), stage: document.getElementById('stage-cody') };
-  const faces = {};
-  let staged = false, mood = '', frame = 0;
-
-  async function face(name, modules) {
-    const host = hosts[name];
-    const canvas = document.createElement('canvas');
-    canvas.className = 'cody-3d';
-    host.appendChild(canvas);
-    const scene = modules.createScene3d(canvas, { bare: true });
-    const animator = modules.createAnimator({ quiet: still, mood: 'happy' });
-    faces[name] = { host, canvas, scene, animator, width: 0, height: 0 };
-    host.classList.add('has-3d');
-  }
-
-  function draw(time) {
-    frame = 0;
-    const f = faces[staged ? 'stage' : 'corner'];
-    if (f && !document.hidden) {
-      const box = f.canvas.getBoundingClientRect();
-      if (box.width > 1) {
-        if (box.width !== f.width || box.height !== f.height) {
-          f.scene.measure(box.width, box.height, window.devicePixelRatio || 1);
-          f.width = box.width; f.height = box.height;
-        }
-        f.animator.setMood(MOOD[mood] || (staged ? 'happy' : 'listening'));
-        f.scene.draw(f.animator.step(time / 1000));
-      }
-    }
-    if (!document.hidden) frame = requestAnimationFrame(draw);
-  }
-  const run = () => { if (!frame && !document.hidden) frame = requestAnimationFrame(draw); };
-
-  window.addEventListener('pointermove', (e) => {
-    const f = faces[staged ? 'stage' : 'corner'];
-    if (!f) return;
-    const box = f.canvas.getBoundingClientRect();
-    const reach = Math.max(window.innerWidth, window.innerHeight) / 2;
-    f.animator.lookAt((e.clientX - (box.left + box.width / 2)) / reach, (e.clientY - (box.top + box.height * 0.45)) / reach, performance.now() / 1000);
-  }, { passive: true });
-  document.addEventListener('cody-mood', (e) => { mood = e.detail; });
-  document.addEventListener('visibilitychange', run);
-
-  try {
-    const [{ createScene3d }, { createAnimator }] = await Promise.all([import('./app/js/scene3d.js'), import('./app/js/animator.js')]);
-    const modules = { createScene3d, createAnimator };
-    await face('corner', modules);
-    document.addEventListener('cody-stage', async (e) => {
-      staged = e.detail;
-      if (staged && !faces.stage) { try { await face('stage', modules); } catch (error) { /* the drawing stays */ } }
-    });
-    run();
-  } catch (error) { /* no WebGL, or the files did not load: the drawing stays */ }
-</script>
+<script src="site.js"></script>
+<script type="module" src="cody3d.js"></script>
 </body>
 </html>
