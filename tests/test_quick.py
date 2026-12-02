@@ -16,7 +16,10 @@ class KindTest(unittest.TestCase):
                            ("Cody, que dia é hoje", "date"), ("what's the date today", "date"),
                            ("oi Cody", "hello"), ("hey cody", "hello"), ("tá me ouvindo?", "hear"),
                            ("can you hear me", "hear"), ("obrigado, Cody", "thanks"), ("thank you", "thanks"),
-                           ("quais cronômetros estão rodando?", "timers"), ("any timers running", "timers")):
+                           ("quais cronômetros estão rodando?", "timers"), ("any timers running", "timers"),
+                           ("Cody, o Claude já terminou?", "sessions"), ("is Claude done yet", "sessions"),
+                           ("Cody, qual o status da sessão que estava rodando?", "sessions"),
+                           ("how are my sessions doing", "sessions")):
             self.assertEqual(quick.kind_of(text), kind, text)
 
     def test_a_request_with_more_in_it_goes_to_claude(self):
@@ -49,6 +52,22 @@ class AnswerTest(unittest.TestCase):
                              "2 timers are running: a timer, one minute left; pizza, 5 minutes left.")
             self.assertEqual(quick.answer("tem algum cronômetro rodando?", "pt-BR", clock=lambda: NOON, timers_path=path),
                              "2 cronômetros rodando: um cronômetro, falta um minuto; pizza, faltam 5 minutos.")
+
+    def test_sessions_are_read_from_the_hooks_file(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "events.jsonl"
+            ask = lambda language: quick.answer("is Claude done", language, clock=lambda: NOON, events_path=path)   # noqa: E731
+            self.assertEqual(ask("en"), "I have not seen a Claude Code session lately.")
+            lines = [{"t": NOON - 90000, "e": "start", "s": "old"}, {"t": NOON - 300, "e": "start", "s": "a"},
+                     {"t": NOON - 60, "e": "done", "s": "a"}]
+            path.write_text("".join(json.dumps(line) + "\n" for line in lines) + "not json\n", encoding="utf-8")
+            self.assertEqual(ask("en"), "Claude has finished.")
+            self.assertEqual(ask("pt-BR"), "O Claude terminou.")
+            more = lines + [{"t": NOON - 50, "e": "start", "s": "b"}, {"t": NOON - 40, "e": "needs_you", "s": "c"},
+                            {"t": NOON - 30, "e": "start", "s": "d"}]
+            path.write_text("".join(json.dumps(line) + "\n" for line in more), encoding="utf-8")
+            self.assertEqual(ask("en"), "2 working, 1 waiting for you, 1 done.")
+            self.assertEqual(ask("pt-BR"), "Trabalhando: 2, esperando você: 1, terminadas: 1.")
 
     def test_anything_else_is_not_answered_here(self):
         self.assertIsNone(quick.answer("start the server", "en"))
