@@ -124,9 +124,9 @@ const en: Content = {
   free: {
     eyebrow: '06 / Free software',
     title: 'Proudly free software.',
-    lead: 'Free to use, open to change. No trial, no tiers, no locked features.',
-    free: { price: 'Free', body: 'The whole thing. No trial, no limits, nothing held back.', cta: 'Download' },
-    thanks: { price: '$4.99', body: 'Your thanks takes Cody further. This is the thank-you button.', soon: 'Thanks, soon' },
+    lead: 'Free to use, open to change. No trial, no tiers, nothing locked.',
+    free: { price: 'Free', body: 'The whole thing. No trial, no limits.', cta: 'Download' },
+    thanks: { price: '$4.99', body: 'Your thanks takes Cody far. This is the thank-you button.', soon: 'Thanks, soon' },
   },
   faq: {
     eyebrow: '07 / Questions',
@@ -137,8 +137,8 @@ const en: Content = {
       { tag: 'What you need', q: 'Do I need a Claude plan?', a: 'You need Claude Code installed and signed in. Cody drives the Claude Code session you already use and adds no cost on top.' },
       { tag: 'Other agents', q: 'Does it work with ChatGPT or Codex?', a: 'Not yet. Cody is built for Claude Code.' },
       { tag: 'Systems', q: 'Does it work on macOS and Linux?', a: 'Yes, from source. Windows is the only system with an installer today, and a few extras are Windows only.' },
-      { tag: 'Privacy', q: 'What leaves my computer?', a: "Nothing goes to Cody's developer: no analytics, no telemetry. What you say stays in your own Claude Code, as if you had typed it. In Chrome, the browser's speech recognition sends your audio to Google. A cloud voice, if you choose one, receives the text it speaks." },
-      { tag: 'Permissions', q: 'Can it run commands without asking?', a: 'Cody uses the same permissions you already set in Claude Code. A command that changes something only runs with your approval: Cody shows the command, asks out loud, and you say yes or no.' },
+      { tag: 'Privacy', q: 'What leaves my computer?', a: "Nothing goes to Cody's developer: no analytics, no telemetry. What you say stays in your own Claude Code, as if you had typed it. In Chrome, speech recognition sends your audio to Google. A cloud voice, if you choose one, receives the text it speaks." },
+      { tag: 'Permissions', q: 'Can it run commands without asking?', a: 'Cody uses the same permissions you already set in Claude Code. A command that changes something only runs with your approval. Cody shows the command and asks out loud. You say yes or no.' },
       { tag: 'The warning', q: 'Why does the voice session show a warning when it starts?', a: 'The voice session uses channels, a new Anthropic feature for Claude Code. It is still in development, as a research preview, so Claude Code asks you to confirm it at startup.' },
       { tag: 'Who makes it', q: 'Is Cody made by Anthropic?', a: 'Not yet. Cody is an independent fan project, not affiliated with or endorsed by Anthropic.' },
     ],

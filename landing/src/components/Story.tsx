@@ -43,6 +43,25 @@ function Fade({ children, delay = 0, className = '' }: { children: ReactNode; de
 }
 
 // os rótulos acima dos títulos ("02 / Fale com ele") saíram: ficavam colados no título
+// separa um texto em frases (ponto, interrogação ou exclamação seguidos de espaço)
+const sentences = (text: string) => text.split(/(?<=[.?!])\s+/).filter(Boolean);
+
+// a primeira frase numa linha, com a cor do texto principal; o resto na linha de baixo
+function Stack({ text, className = '' }: { text: string; className?: string }) {
+  const [first, ...rest] = sentences(text);
+  return (
+    <p className={className}>
+      <span className="block text-ink">{first}</span>
+      {rest.length > 0 && <span className="mt-1.5 block">{rest.join(' ')}</span>}
+    </p>
+  );
+}
+
+// uma frase por linha (respostas das dúvidas)
+function Lines({ text, className = '' }: { text: string; className?: string }) {
+  return <p className={className}>{sentences(text).map((line, i) => <span key={i} className={`block ${i ? 'mt-1.5' : 'text-ink'}`}>{line}</span>)}</p>;
+}
+
 function Eyebrow(_: { children: ReactNode }) {
   return null;
 }
@@ -108,7 +127,7 @@ function Console({ c, active }: { c: Content; active: boolean }) {
   }, [typed, active, done, cmd.does.length]);
   useEffect(() => {
     if (!active || held || !done || still) return;
-    const t = setTimeout(() => setI((n) => (n + 1) % c.say.commands.length), 2400);
+    const t = setTimeout(() => setI((n) => (n + 1) % c.say.commands.length), 4200);
     return () => clearTimeout(t);
   }, [done, active, held, still, c.say.commands.length]);
   // enquanto a resposta aparece, o Cody fala
@@ -116,14 +135,6 @@ function Console({ c, active }: { c: Content; active: boolean }) {
 
   return (
     <div className="mt-8 flex flex-col gap-4">
-      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" onPointerLeave={() => setHeld(false)}>
-        {c.say.commands.map((k, n) => (
-          <button key={k.say} type="button" aria-pressed={n === i} onClick={() => { setHeld(true); setI(n); }} onPointerEnter={() => { setHeld(true); setI(n); }}
-            className={`flex shrink-0 cursor-pointer items-center gap-2 rounded-[12px] border-0 px-4 py-2.5 font-[inherit] text-[14px] leading-5 transition-colors duration-500 ${n === i ? 'bg-button text-on-button' : 'bg-panel-2 text-ink-2 hover:text-ink'}`}>
-            <Mic width={14} height={14} />{k.say.length > 34 ? k.say.slice(0, 32) + '…' : k.say}
-          </button>
-        ))}
-      </div>
       <div className="overflow-hidden rounded-[18px] bg-[#0f0c0a] text-[#f4efe4] shadow-[0_40px_100px_-40px_rgba(0,0,0,0.8),inset_0_0_0_1px_rgba(244,239,228,0.1)]">
         <div className="flex items-center gap-2 border-b border-white/10 px-5 py-3.5">
           <i className="size-3 rounded-full bg-[#ff5f57]" /><i className="size-3 rounded-full bg-[#febc2e]" /><i className="size-3 rounded-full bg-[#28c840]" />
@@ -141,8 +152,15 @@ function Console({ c, active }: { c: Content; active: boolean }) {
               </div>
             </motion.div>
           </AnimatePresence>
-          <div className="mt-auto flex gap-1.5" aria-hidden="true">
-            {c.say.commands.map((_, n) => <span key={n} className={`h-1 flex-1 rounded-full transition-colors duration-500 ${n === i ? 'bg-[#ff8a3d]' : 'bg-white/10'}`} />)}
+          {/* um traço por frase: clicar num deles mostra a frase e segura o carrossel; clicar de novo solta */}
+          <div className="mt-auto flex gap-1.5">
+            {c.say.commands.map((k, n) => (
+              <button key={k.say} type="button" aria-label={k.say} aria-pressed={n === i && held} title={k.say}
+                onClick={() => { if (n === i && held) setHeld(false); else { setI(n); setHeld(true); } }}
+                className="group flex-1 cursor-pointer border-0 bg-transparent px-0 py-2.5">
+                <span className={`block h-1.5 rounded-full transition-colors duration-500 ${n === i ? 'bg-[#ff8a3d]' : 'bg-white/15 group-hover:bg-white/40'}`} />
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -175,7 +193,7 @@ export function Bars({ items, numbered = true, dense = false }: { items: { q: st
                 <AnimatePresence initial={false}>
                   {on && (
                     <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.5, ease: EASE }} className="overflow-hidden">
-                      <p className={`pb-5 pr-6 text-[16px] leading-[1.55] text-ink-2 ${numbered ? 'pl-[60px]' : 'pl-5'}`}>{it.a}</p>
+                      <Lines className={`pb-5 pr-6 text-[16px] leading-[1.45] text-ink-2 ${numbered ? 'pl-[60px]' : 'pl-5'}`} text={it.a} />
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -257,7 +275,7 @@ export default function Story({ c }: { c: Content }) {
           <Words once text={c.hero.title[1]} className="block text-ink-2" delay={0.25} />
           <Words once text={c.hero.title[2]} className="hero-beat block text-accent" delay={0.45} />
         </h1>
-        <Fade delay={0.6}><p className="mt-9 max-w-[520px] text-[clamp(18px,1.5vw,21px)] leading-[1.5]">{c.hero.lead} <span className="text-ink-2">{c.hero.wake}</span></p></Fade>
+        <Fade delay={0.6}><p className="mt-9 max-w-[520px] text-[clamp(18px,1.5vw,21px)] leading-[1.5]">{c.hero.lead}<span className="mt-2 block text-ink-2">{c.hero.wake}</span></p></Fade>
         <Fade delay={0.75} className="mt-9"><Get c={c} align="start" /></Fade>
         <Fade delay={0.9}>
           <ul aria-label={c.hero.proofLabel} className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-[14px] leading-5 text-ink-2">
@@ -275,7 +293,7 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="does" pose={{ side: 'right', mood: 'happy', scene: 'stars' }}>
         <Eyebrow>{c.does.eyebrow}</Eyebrow>
         <h2 className="display mt-5"><Words text={c.does.title} /></h2>
-        <Fade delay={0.2}><p className="lead mt-6">{c.does.lead}</p></Fade>
+        <Fade delay={0.2}><Stack className="lead mt-6" text={c.does.lead} /></Fade>
       </Chapter>
 
       {[
@@ -287,14 +305,14 @@ export default function Story({ c }: { c: Content }) {
         <Chapter key={item.tag} pose={pose} className="chapter-short">
           <Fade><span className="block text-[15px] leading-5 text-accent">{item.tag}</span></Fade>
           <h3 className="mt-3 text-[clamp(32px,3.4vw,52px)] leading-[1.08] tracking-[-0.03em]"><Words text={item.title} /></h3>
-          <Fade delay={0.2}><p className="lead mt-5 max-w-[480px]">{item.body}</p></Fade>
+          <Fade delay={0.2}><Stack className="lead mt-5 max-w-[500px]" text={item.body} /></Fade>
         </Chapter>
       ))}
 
       <Chapter id="say" pose={{ side: 'left', mood: 'talking' }} onActive={setSayOn}>
         <Eyebrow>{c.say.eyebrow}</Eyebrow>
         <h2 className="display mt-5"><Words text={c.say.title} /></h2>
-        <Fade delay={0.2}><p className="lead mt-5">{c.say.lead}</p></Fade>
+        <Fade delay={0.2}><Stack className="lead mt-5" text={c.say.lead} /></Fade>
         <Fade delay={0.3}><Console c={c} active={sayOn} /></Fade>
       </Chapter>
 
@@ -318,7 +336,7 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="phone" pose={{ side: 'right', mood: 'happy', scene: 'coffee' }}>
         <Eyebrow>{c.phone.eyebrow}</Eyebrow>
         <h2 className="display mt-5"><Words text={c.phone.title} /></h2>
-        <Fade delay={0.2}><p className="lead mt-6">{c.phone.lead}</p></Fade>
+        <Fade delay={0.2}><Stack className="lead mt-6" text={c.phone.lead} /></Fade>
         <Fade delay={0.3} className="mt-10">
           <Tilt max={7}><Phone src={c.phone.image} alt={c.phone.alt} /></Tilt>
         </Fade>
@@ -382,19 +400,19 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="free" pose={{ side: 'right', mood: 'happy', scene: 'love' }}>
         <Eyebrow>{c.free.eyebrow}</Eyebrow>
         <h2 className="mt-5 text-[clamp(32px,3.4vw,52px)] leading-[1.06] tracking-[-0.03em]"><Words text={c.free.title} /></h2>
-        <Fade delay={0.15}><p className="lead mt-5">{c.free.lead}</p></Fade>
+        <Fade delay={0.15}><Stack className="lead mt-5" text={c.free.lead} /></Fade>
         <div className="mt-9 grid gap-3 sm:grid-cols-2">
           <Fade>
-            <div onPointerMove={spotlight} className="spot beam flex h-full flex-col gap-3 !rounded-[18px] p-7">
+            <div onPointerMove={spotlight} className="spot beam flex h-full flex-col gap-3 !rounded-[18px] p-6">
               <strong className="text-[52px] leading-none tracking-[-0.04em]">{c.free.free.price}</strong>
-              <p className="text-[15px] text-ink-2">{c.free.free.body}</p>
+              <Stack className="text-[15px] leading-[1.4] text-ink-2" text={c.free.free.body} />
               <Magnetic className="mt-auto w-fit pt-3"><a className="btn btn-primary" href={LINKS.DOWNLOAD}><Download width={18} height={18} />{c.free.free.cta}</a></Magnetic>
             </div>
           </Fade>
           <Fade delay={0.08}>
-            <div onPointerMove={spotlight} className="spot price flex h-full flex-col gap-3 !rounded-[18px] p-7">
+            <div onPointerMove={spotlight} className="spot price flex h-full flex-col gap-3 !rounded-[18px] p-6">
               <strong className="text-[52px] leading-none tracking-[-0.04em]">{c.free.thanks.price}</strong>
-              <p className="text-[15px] text-ink-2">{c.free.thanks.body}</p>
+              <Stack className="text-[15px] leading-[1.4] text-ink-2" text={c.free.thanks.body} />
               <div className="mt-auto pt-3"><span className="button ghost" id="thanks-open" aria-disabled="true">{c.free.thanks.soon}</span></div>
             </div>
           </Fade>
