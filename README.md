@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe"><img alt="Download Cody for Windows (CodySetup.exe)" src="https://img.shields.io/badge/Download%20Cody-for%20Windows-ff8a3d?style=for-the-badge&logo=windows11&logoColor=white"></a>
-  <a href="https://baconshow.github.io/cody/"><img alt="Download page" src="https://img.shields.io/badge/Download%20page-baconshow.github.io%2Fcody-2b2b2b?style=for-the-badge"></a>
+  <a href="https://cody.pet/"><img alt="Download page" src="https://img.shields.io/badge/Download%20page-cody.pet-2b2b2b?style=for-the-badge"></a>
 </p>
 
 <p align="center"><sub>Free and open source (MIT) · runs on the Claude plan you already have · no API key · nothing is sent to the author</sub></p>
