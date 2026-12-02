@@ -75,7 +75,7 @@ class QuickPrintTest(unittest.TestCase):
 
     def test_other_sentences_still_need_the_channel(self):
         with self.assertRaises(voice.VoiceError) as caught:
-            voice.say({"text": "what time is it"}, Path("no-channel.json"), capture=lambda: self.fail("no capture"))
+            voice.say({"text": "start the server"}, Path("no-channel.json"), capture=lambda: self.fail("no capture"))
         self.assertEqual(caught.exception.status, 503)
 
 

@@ -21,7 +21,7 @@ import urllib.request
 from collections import OrderedDict, deque
 from pathlib import Path
 
-from cody import hooks, screen, timers, uploads, usage
+from cody import hooks, quick, screen, timers, uploads, usage
 from cody.channel import channel_file
 from cody.desktop import copy_image
 
@@ -136,13 +136,17 @@ def quick_print(language: str = "en", capture=screen.capture) -> dict:
 
 def say(body: dict, path: Path | None = None, language: str = "en", capture=screen.capture) -> dict:
     """POST /api/voice {"text"} -> {"request_id"}: what you said becomes a message in the channel's session. A short
-    "take a screenshot" is answered on the spot instead ({"request_id": "", "quick": {...}}), channel or no channel."""
+    "take a screenshot" is answered on the spot instead ({"request_id": "", "quick": {...}}), channel or no channel;
+    so are the usage question and what cody/quick.py knows (quiet: no shutter sound before the words)."""
     text = validate_text((body or {}).get("text"))
     if is_print_command(text):
         return quick_print(language, capture)
     if usage.is_usage_question(text):              # "how much usage do I have left?": from usage.json, no Claude
         known = usage.read()                        # said in full; the two numbers stay in the box on screen
         return {"request_id": "", "quick": {"text": usage.phrase(known, language), "show": usage.short(known, language), "image": None}}
+    known = quick.answer(text, language)           # the clock, the date, the timers, "hi", "thanks": no Claude either
+    if known is not None:
+        return {"request_id": "", "quick": {"text": known, "image": None, "quiet": True}}
     channel = _channel(path)
     if channel is None:
         raise VoiceError(503, "the voice channel is not open")

@@ -204,7 +204,7 @@ export function createVoice({
       const r = await api.voice(text);
       if (r?.quick) {                                    // answered on the spot ("Cody, take a screenshot"): the shutter, then the word
         caption(t('mascot.voice.you', { text }), false);
-        await audio.play('snap');
+        if (!r.quick.quiet) await audio.play('snap');
         speak({ text: String(r.quick.text || ''), show: r.quick.show ? String(r.quick.show) : null,
           image: r.quick.image ? String(r.quick.image) : null }, true);
         return;
