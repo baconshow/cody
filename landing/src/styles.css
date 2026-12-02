@@ -371,3 +371,26 @@ body:has(.stage.open) .scroll-cue { opacity: 0; }
   .app-back .app-tile:nth-child(2n) { margin-top: 18px; }
   .app-focus { top: 85% !important; }
 }
+
+/* ===================== Revisão 2 ===================== */
+/* O palco no computador: mais largo que alto (1,75 : 1), para a câmera do Cody não encostar ele na borda quando há
+   um objeto ao lado (monitor, café). A posição é dada pelo centro do Cody (--cx). */
+@media (min-width: 901px) {
+  :root { --stage-h: 76vh; --stage-w: calc(var(--stage-h) * 1.75); }
+  .cody-stage { top: 12vh; width: var(--stage-w); height: var(--stage-h); transform: translate(calc(var(--cx, 72vw) - var(--stage-w) / 2), var(--sy, 0px)); }
+  .cody-stage[data-side="right"] { --cx: 72vw; --sy: 0px; }
+  .cody-stage[data-side="left"] { --cx: 28vw; --sy: 0px; }
+  .cody-stage[data-side="center"] { --cx: 50vw; --sy: 15vh; }
+  .cody-lift { transform-origin: 50% 100%; transform: translateY(calc(var(--lift, 0px) * -1 + min(var(--lift, 0px), 6vh))) scale(var(--shrink, 1)); }
+  .cody-floor { width: 44%; }
+}
+/* só o Cody é clicável, não o palco inteiro */
+.cody-stage .cody-canvas { pointer-events: none; }
+.cody-hit { position: absolute; left: 50%; top: 50%; width: min(52vh, 80%); height: 62%; transform: translate(-50%, -46%); pointer-events: auto; cursor: pointer; }
+/* a esteira de apps fecha o ciclo sem pulo: o fim da faixa leva o mesmo espaço que há entre os apps */
+.app-track { padding-right: 44px; }
+@media (min-width: 901px) {
+  .cody-stage[data-side="center"] { --sy: 25vh; }
+  .app-back { top: 38% !important; }
+  .app-focus { top: 86% !important; }
+}

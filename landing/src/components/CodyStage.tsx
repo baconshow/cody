@@ -140,6 +140,7 @@ export default function CodyStage({ label }: { label: string }) {
       <span className="cody-lift">
         <span className="cody-floor" aria-hidden="true" />
         <canvas ref={canvas} className="cody-canvas" />
+        <span className="cody-hit" aria-hidden="true" />
       </span>
     </button>
   );

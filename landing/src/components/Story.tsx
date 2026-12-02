@@ -151,10 +151,10 @@ function Console({ c, active }: { c: Content; active: boolean }) {
   );
 }
 
-export function Bars({ items, numbered = true }: { items: { q: string; a: string }[]; numbered?: boolean }) {
-  const [open, setOpen] = useState<number | null>(0);
+export function Bars({ items, numbered = true, dense = false }: { items: { q: string; a: string }[]; numbered?: boolean; dense?: boolean }) {
+  const [open, setOpen] = useState<number | null>(dense ? null : 0);
   return (
-    <ul className="mt-8 flex flex-col gap-2">
+    <ul className={dense ? 'mt-5 flex flex-col gap-1.5' : 'mt-8 flex flex-col gap-2'}>
       {items.map((it, i) => {
         const on = open === i;
         return (
@@ -163,9 +163,9 @@ export function Bars({ items, numbered = true }: { items: { q: string; a: string
               <div onPointerMove={spotlight} className={`spot !rounded-[14px] ${on ? '!bg-panel-2' : ''}`}>
                 <h3>
                   <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : i)}
-                    className="flex w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-5 py-4 text-left font-[inherit] text-ink">
+                    className={`flex w-full cursor-pointer items-center gap-4 border-0 bg-transparent px-5 text-left font-[inherit] text-ink ${dense ? 'py-2' : 'py-4'}`}>
                     {numbered && <span className={`w-6 shrink-0 text-[13px] tabular-nums transition-colors duration-500 ${on ? 'text-accent' : 'text-ink-3'}`}>{String(i + 1).padStart(2, '0')}</span>}
-                    <span className="flex-1 text-[19px] leading-[1.3]">{it.q}</span>
+                    <span className={`flex-1 leading-[1.3] ${dense ? 'text-[17px]' : 'text-[19px]'}`}>{it.q}</span>
                     <motion.span animate={{ rotate: on ? 45 : 0 }} transition={{ duration: 0.5, ease: EASE }}
                       className={`grid size-8 shrink-0 place-items-center rounded-[10px] transition-colors duration-500 ${on ? 'bg-button text-on-button' : 'text-ink-2 shadow-[inset_0_0_0_1px_var(--line-2)]'}`}>
                       <Plus width={16} height={16} />
@@ -190,7 +190,9 @@ export function Bars({ items, numbered = true }: { items: { q: string; a: string
 
 const APPS = [si.siGithub, si.siNotion, si.siGmail, si.siGoogledrive, si.siLinear, si.siFigma, si.siStripe, si.siVercel, si.siSupabase,
   si.siSentry, si.siJira, si.siAsana, si.siHubspot, si.siZapier, si.siCloudflare, si.siPostgresql, si.siAirtable, si.siDropbox,
-  si.siGooglecalendar, si.siShopify, si.siTodoist, si.siDiscord, si.siMiro, si.siGitlab, si.siDocker, si.siMongodb, si.siPosthog, si.siNetlify];
+  si.siGooglecalendar, si.siShopify, si.siTodoist, si.siDiscord, si.siMiro, si.siGitlab, si.siDocker, si.siMongodb, si.siPosthog, si.siNetlify,
+  si.siTrello, si.siZoom, si.siClickup, si.siConfluence, si.siBitbucket, si.siRedis, si.siMysql, si.siFirebase, si.siGooglesheets, si.siGoogledocs,
+  si.siYoutube, si.siWhatsapp, si.siTelegram, si.siIntercom, si.siMixpanel, si.siDatadog];
 
 function AppTile({ icon, size }: { icon: { path: string; hex: string; title: string }; size: number }) {
   const dark = ['000000', '181717', 'FFFFFF'].includes(icon.hex.toUpperCase());
@@ -204,8 +206,8 @@ function AppTile({ icon, size }: { icon: { path: string; hex: string; title: str
 function AppField() {
   // três camadas: atrás (pequena, desfocada), no foco (nítida, perto do Cody) e na frente (grande, desfocada, passa por cima dele)
   const rows = [
-    { layer: 'back', size: 88, top: '50%', dur: 70, items: APPS.slice(0, 14), dir: 1 },
-    { layer: 'focus', size: 96, top: '82%', dur: 52, items: APPS.slice(14).concat(APPS.slice(0, 4)), dir: -1 },
+    { layer: 'back', size: 88, top: '50%', dur: 110, items: APPS.slice(0, 22), dir: 1 },
+    { layer: 'focus', size: 96, top: '82%', dur: 90, items: APPS.slice(22), dir: -1 },
   ];
   return (
     <div className="app-field" aria-hidden="true">
@@ -237,13 +239,17 @@ export default function Story({ c }: { c: Content }) {
   const [lineOn, setLineOn] = useState(false);
   const { scrollY } = useScroll();
   const [moved, setMoved] = useState(false);
-  useMotionValueEvent(scrollY, 'change', (v) => setMoved(v > 60));
+  const [atEnd, setAtEnd] = useState(false);
+  useMotionValueEvent(scrollY, 'change', (v) => {
+    setMoved(v > 60);
+    setAtEnd(v > document.documentElement.scrollHeight - window.innerHeight * 1.6);
+  });
   const f = c.does.items;
 
   return (
     <>
       <CodyStage label={c.stage.label} />
-      <ScrollCue label={c.cue.scroll} hide={endOn || (moved && typeof window !== 'undefined' && window.innerWidth < 900)} />
+      <ScrollCue label={c.cue.scroll} hide={endOn || atEnd || (moved && typeof window !== 'undefined' && window.innerWidth < 900)} />
 
       <Chapter id="top" kind="hero" pose={{ side: 'right', mood: 'listening' }}>
         <h1 className="text-[clamp(40px,4.1vw,64px)] leading-[1.04] tracking-[-0.04em]">
@@ -261,7 +267,7 @@ export default function Story({ c }: { c: Content }) {
         <Fade delay={1.1}><p className="talk-hint"><Mic width={14} height={14} />{c.cue.talk}</p></Fade>
       </Chapter>
 
-      <Chapter pose={{ side: 'right', mood: 'sleepy', scene: 'sleeping' }}>
+      <Chapter pose={{ side: 'right', mood: 'sleepy' }}>
         <Fade><p className="text-[clamp(20px,1.8vw,26px)] leading-[1.4] text-ink-2">{c.turn[0]}</p></Fade>
         <p className="mt-6 text-[clamp(34px,3.8vw,58px)] leading-[1.06] tracking-[-0.035em]"><Words text={c.turn[1]} /></p>
       </Chapter>
@@ -399,7 +405,7 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="questions" pose={{ side: 'left', mood: 'thinking' }}>
         <Eyebrow>{c.faq.eyebrow}</Eyebrow>
         <h2 className="mt-5 text-[clamp(32px,3.4vw,52px)] leading-[1.06] tracking-[-0.03em]"><Words text={c.faq.title} /></h2>
-        <Bars items={c.faq.items} numbered={false} />
+        <Bars items={c.faq.items} numbered={false} dense />
       </Chapter>
 
       <Chapter pose={{ side: 'right', mood: 'happy', scene: 'laugh' }} className="chapter-end" onActive={setEndOn}>
