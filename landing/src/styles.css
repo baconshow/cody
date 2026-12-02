@@ -394,3 +394,5 @@ body:has(.stage.open) .scroll-cue { opacity: 0; }
   .app-back { top: 38% !important; }
   .app-focus { top: 86% !important; }
 }
+/* capítulos com muita lista: menos respiro em cima e embaixo, para caber numa tela */
+@media (min-width: 901px) { #work, #private, #install, #questions { padding-block: 8vh; } }

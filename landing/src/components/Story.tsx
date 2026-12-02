@@ -24,7 +24,7 @@ export function Words({ text, className = '', delay = 0, once = false }: { text:
   return (
     <motion.span className={className} aria-label={text} initial={still ? false : 'hidden'} whileInView="show" viewport={{ once, amount: 0.3 }}>
       {text.split(' ').map((w, i) => (
-        <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.14em] align-bottom [margin-bottom:-0.14em]">
+        <span key={i} aria-hidden="true" className="inline-block overflow-hidden pb-[0.14em] pt-[0.2em] align-bottom [margin-bottom:-0.14em] [margin-top:-0.2em]">
           <motion.span className="inline-block will-change-transform" variants={word} custom={i}>{w}{'\u00a0'}</motion.span>
         </span>
       ))}
@@ -338,9 +338,9 @@ export default function Story({ c }: { c: Content }) {
           <div onPointerMove={spotlight} className="spot !rounded-[18px] p-2">
             <ul className="flex flex-col gap-px overflow-hidden rounded-[12px] bg-line">
               {c.setup.items.map((p, i) => (
-                <li key={p.title} className="flex items-center gap-4 bg-panel-solid px-5 py-4">
+                <li key={p.title} className="flex items-center gap-4 bg-panel-solid px-5 py-2.5">
                   <span className="grid size-10 shrink-0 place-items-center rounded-[10px] bg-panel-2 text-accent"><PointIcon name={p.icon} width={18} height={18} /></span>
-                  <div className="flex min-w-0 flex-1 flex-col gap-0.5"><h3 className="text-[17px] leading-6">{p.title}</h3><p className="text-[14px] leading-5 text-ink-2">{p.body}</p></div>
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5"><h3 className="text-[17px] leading-6">{p.title}</h3><p className="whitespace-pre-line text-[14px] leading-5 text-ink-2">{p.body}</p></div>
                   <motion.span aria-hidden="true" className="relative h-6 w-10 shrink-0 rounded-full bg-button" initial={{ opacity: 0.35 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.3 + i * 0.1 }}>
                     <motion.span className="absolute top-1 size-4 rounded-full bg-white" initial={{ left: 4 }} whileInView={{ left: 20 }} viewport={{ once: true }} transition={{ type: 'spring', stiffness: 420, damping: 26, delay: 0.35 + i * 0.1 }} />
                   </motion.span>
@@ -354,7 +354,6 @@ export default function Story({ c }: { c: Content }) {
       <Chapter id="install" pose={{ side: 'right', mood: 'pointing' }}>
         <Eyebrow>{c.install.eyebrow}</Eyebrow>
         <h2 className="mt-5 text-[clamp(32px,3.4vw,52px)] leading-[1.06] tracking-[-0.03em]"><Words text={c.install.title} /></h2>
-        <Fade delay={0.15}><p className="lead mt-5">{c.install.need[0]}<a className="text-accent transition-opacity duration-500 hover:opacity-75" href="https://code.claude.com">{c.install.need[1]}</a>{c.install.need[2]}</p></Fade>
         <ol className="relative mt-10 flex flex-col gap-7 border-l border-line-2 pl-8">
           {c.install.steps.map((s, i) => (
             <li key={s.title} className="relative">
