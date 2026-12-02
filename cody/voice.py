@@ -60,6 +60,8 @@ MAX_VOICES = 300                                 # what the list in Settings sho
 MAX_VOICES_BYTES = 4 * 1024 * 1024
 MAX_AUDIO_BYTES = 4 * 1024 * 1024                # a reply of MAX_TEXT characters is well under 1 MB of mp3
 ELEVEN_TIMEOUT_S = 30
+MARK_MODELS = frozenset({"eleven_v3"})           # the models that act a mark out instead of reading it
+ACTING_MARK = re.compile(r"\[[a-z][a-z ]{1,22}\]")   # "[laughs]", "[clears throat]": lowercase words only, so "[1]" stays
 ELEVEN_LANGUAGE = {"en": "en", "pt-BR": "pt"}
 MAX_AUDIOS = 50                                  # as many as the channel keeps; in memory only, never on disk
 MAX_SYNTHESES_PER_MINUTE = 20                    # a leaked token can not drain your ElevenLabs credits
@@ -259,11 +261,22 @@ def _is_mp3(data: bytes) -> bool:
     return data[:3] == b"ID3" or (len(data) > 1 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0)
 
 
+def spoken_text(text: str, model: str) -> str:
+    """The text as this model should receive it. Acting marks ("[laughs]", "[whispers]") are directions for the
+    models in MARK_MODELS; any other model reads them out loud, word for word, so for those they are taken out."""
+    if model in MARK_MODELS:
+        return text
+    return re.sub(r"\s{2,}", " ", ACTING_MARK.sub(" ", text)).strip()
+
+
 def _eleven(text: str, voice: dict, language: str) -> bytes:
     """The mp3 of the reply in the configured ElevenLabs voice."""
     key = _api_key()
     if not key:
         raise VoiceError(503, "no ElevenLabs API key on this computer")
+    text = spoken_text(text, voice["model"])
+    if not text:                                       # only a mark ("[laughs]") and a model that cannot act it
+        raise VoiceError(404, "nothing to say in this voice")
     body = {"text": text, "model_id": voice["model"], "language_code": ELEVEN_LANGUAGE.get(language, "en")}
     request = urllib.request.Request(ELEVEN_URL.format(voice=voice["voice_id"]), method="POST",
                                      data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
