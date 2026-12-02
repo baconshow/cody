@@ -9,7 +9,7 @@ from pathlib import Path
 from cody import screen
 from cody.abilities import Abilities
 from cody.memory import MAX_FACTS, Memory
-from cody.sprite import SPRITE, SPRITE_BOX, TIP, layout, local
+from cody.sprite import layout
 from cody.pointer import Pointer, bubble_text, pointed
 from cody.timers import TimerStore
 
@@ -165,26 +165,140 @@ class PointerTest(unittest.TestCase):
 class OverlayLayoutTest(unittest.TestCase):
     """The arm's tip lands on the spot, wherever the spot is on the screen."""
 
-    def tip(self, place: dict, u: int) -> tuple[int, int]:
+    SPRITE, TIP = (132, 106), (6, 26)
+
+    def tip(self, place: dict) -> tuple[int, int]:
         sx, sy = place["sprite"]
-        tip_x = (SPRITE_BOX[2] - TIP[0] if place["flip"] else TIP[0] - SPRITE_BOX[0]) * u
-        return place["x"] + sx + tip_x, place["y"] + sy + (TIP[1] - SPRITE_BOX[1]) * u
+        tip_x = self.SPRITE[0] - 1 - self.TIP[0] if place["flip"] else self.TIP[0]
+        return place["x"] + sx + tip_x, place["y"] + sy + self.TIP[1]
 
     def test_tip_on_the_spot(self):
-        u = 4
-        sprite = ((SPRITE_BOX[2] - SPRITE_BOX[0]) * u, (SPRITE_BOX[3] - SPRITE_BOX[1]) * u)
+        area = (-1920, 0, 3840, 1080)
         for spot in ((800, 500), (1910, 500), (800, 5), (1910, 5), (-1000, 300)):
-            place = layout(spot, (-1920, 0, 3840, 1080), sprite, (180, 40), u)
-            self.assertEqual(self.tip(place, u), spot)
-        self.assertTrue(layout((1910, 500), (-1920, 0, 3840, 1080), sprite, (180, 40), u)["flip"])
-        self.assertTrue(layout((800, 5), (-1920, 0, 3840, 1080), sprite, (180, 40), u)["below"])
+            place = layout(spot, area, self.SPRITE, (180, 40), 4, self.TIP)
+            self.assertEqual(self.tip(place), spot)
+        self.assertTrue(layout((1910, 500), area, self.SPRITE, (180, 40), 4, self.TIP)["flip"])
+        self.assertTrue(layout((800, 5), area, self.SPRITE, (180, 40), 4, self.TIP)["below"])
 
-    def test_the_mirrored_sprite_stays_in_its_box(self):
-        width = SPRITE_BOX[2] - SPRITE_BOX[0]
-        for flip in (False, True):
-            pieces = [local(rect, flip) for rect in SPRITE]
-            self.assertEqual(min(p[0] for p in pieces), 0)
-            self.assertEqual(max(p[2] for p in pieces), width)
+
+class MiniCodyPictureTest(unittest.TestCase):
+    """The 3D picture the overlay paints (cody/pointer3d.dat, written by tools/make_pointer.py)."""
+
+    def setUp(self):
+        from cody import sprite3d
+        self.sprite3d = sprite3d
+        self.frames = sprite3d.read()
+
+    def test_every_size_is_whole_and_its_tip_is_on_the_figure(self):
+        self.assertEqual([f.scale for f in self.frames], sorted(f.scale for f in self.frames))
+        for f in self.frames:
+            self.assertEqual(len(f.pixels), f.width * f.height * 4)
+            x, y = f.tip
+            self.assertGreater(f.pixels[(y * f.width + x) * 4 + 3], 127)       # opaque where the arm ends
+            self.assertLess(x, f.width // 4)                                    # and the arm is on the left
+
+    def test_colors_never_exceed_their_alpha(self):
+        f = self.frames[0]                                   # what a see-through window needs, or the rim glows
+        for at in range(0, len(f.pixels), 4):
+            self.assertLessEqual(max(f.pixels[at:at + 3]), f.pixels[at + 3])
+
+    def test_the_nearest_scale_is_picked(self):
+        self.assertEqual(self.sprite3d.pick(self.frames, 1.25).scale, 1.0)
+        self.assertEqual(self.sprite3d.pick(self.frames, 1.75).scale, 1.5)
+        self.assertEqual(self.sprite3d.pick(self.frames, 3).scale, 2.0)
+
+    def test_mirroring_twice_gives_the_picture_back(self):
+        f = self.frames[0]
+        flipped = self.sprite3d.mirrored(f)
+        self.assertEqual(flipped.tip, (f.width - 1 - f.tip[0], f.tip[1]))
+        self.assertEqual(flipped.pixels[:4], f.pixels[(f.width - 1) * 4:f.width * 4])
+        self.assertEqual(self.sprite3d.mirrored(flipped), f)
+
+    def test_a_cut_file_is_refused(self):
+        import tempfile
+        import zlib
+        whole = zlib.decompress(self.sprite3d.FILE.read_bytes())
+        with tempfile.TemporaryDirectory() as folder:
+            cut = Path(folder) / "cut.dat"
+            cut.write_bytes(zlib.compress(whole[:-8]))
+            with self.assertRaises(ValueError):
+                self.sprite3d.read(cut)
+
+
+class BubbleTest(unittest.TestCase):
+    """The speech bubble's picture (cody/bubble.py): the shape and the mixing, with made-up letters."""
+
+    TEXT = (60, 18)
+
+    def picture(self, flip=False, below=False, ink=None):
+        from cody import bubble
+        ink = bytes(self.TEXT[0] * self.TEXT[1]) if ink is None else ink
+        frame, start = bubble.compose(ink, self.TEXT, 1.0, 3, flip, below)
+        return bubble, frame, start
+
+    def pixel(self, frame, x, y):
+        at = (y * frame.width + x) * 4
+        return tuple(frame.pixels[at:at + 4])
+
+    def test_the_body_is_solid_and_its_corners_are_clear(self):
+        bubble, frame, (left, top) = self.picture()
+        wide, tall = bubble.body(self.TEXT, 1.0)
+        self.assertEqual(len(frame.pixels), frame.width * frame.height * 4)
+        self.assertEqual(self.pixel(frame, left + wide // 2, top + tall // 2), (0xE2, 0xEC, 0xF2, 255))
+        self.assertEqual(self.pixel(frame, left, top)[3], 0)
+        self.assertEqual(self.pixel(frame, left + wide - 1, top + tall - 1)[3], 0)
+
+    def test_the_tail_points_at_the_cody(self):
+        bubble, above, (left, top) = self.picture()
+        tall = bubble.body(self.TEXT, 1.0)[1]
+        self.assertEqual(top, bubble.EDGE)                                 # the tail hangs under the body
+        self.assertGreater(self.pixel(above, left + 18, top + tall + 2)[3], 200)
+        _, under, (_, top) = self.picture(below=True)
+        self.assertEqual(top, bubble.EDGE + 6)                             # the tail rises above it
+        self.assertGreater(self.pixel(under, left + 18, top - 3)[3], 200)
+        _, flipped, _ = self.picture(flip=True)
+        self.assertEqual(self.pixel(flipped, left + 18, bubble.EDGE + tall + 2)[3], 0)   # it moved to the other side
+
+    def test_letters_are_inked_and_colors_never_exceed_their_alpha(self):
+        ink = bytearray(self.TEXT[0] * self.TEXT[1])
+        ink[5 * self.TEXT[0] + 10] = 255
+        bubble, frame, (left, top) = self.picture(ink=bytes(ink))
+        x, y = left + round(bubble.PAD_X) + 10, top + round(bubble.PAD_Y) + 5
+        self.assertEqual(self.pixel(frame, x, y), (0x1A, 0x15, 0x22, 255))
+        for at in range(0, len(frame.pixels), 4):
+            self.assertLessEqual(max(frame.pixels[at:at + 3]), frame.pixels[at + 3])
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows draws the letters")
+    def test_windows_writes_with_the_site_font_and_wraps(self):
+        from cody import bubble
+        writer = bubble.Writer(1.0)
+        self.assertEqual(writer.face(), bubble.FACE)
+        ink, (width, height) = writer.ink("Right here!", 230)
+        self.assertEqual(len(ink), width * height)
+        self.assertGreater(max(ink), 200)
+        _, (wrapped_width, wrapped_height) = writer.ink("Right here! Click the Export button on the right side", 120)
+        self.assertLessEqual(wrapped_width, 120)
+        self.assertGreater(wrapped_height, height)
+
+
+class OverlayCommandTest(unittest.TestCase):
+    def test_a_checkout_runs_the_script_and_the_installed_app_runs_itself(self):
+        from cody.pointer import OVERLAY, overlay_command
+        self.assertEqual(overlay_command(frozen=False, executable="python"), ["python", str(OVERLAY)])
+        self.assertEqual(overlay_command(frozen=True, executable="cody-cli.exe"), ["cody-cli.exe", "--overlay"])
+
+    def test_the_installer_bundles_what_the_overlay_draws_with(self):
+        spec = (Path(__file__).resolve().parent.parent / "packaging" / "cody.spec").read_text(encoding="utf-8")
+        for name in ('"cody.overlay"', '"tkinter"', '"pointer3d.dat"', '"VarelaRound.ttf"'):
+            self.assertIn(name, spec)
+
+    def test_a_build_without_tkinter_says_so_instead_of_blaming_the_system(self):
+        from unittest import mock
+        pointer = Pointer(look=lambda: (b"PNG", None), start=None, path=Path("unused.json"))
+        with mock.patch("cody.pointer.sys.platform", "win32"), mock.patch("cody.pointer.importlib.util.find_spec", return_value=None):
+            with self.assertRaises(ValueError) as caught:
+                pointer.point(1, 1, "here")
+        self.assertEqual(str(caught.exception), "missing")
 
 
 if __name__ == "__main__":

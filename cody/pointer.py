@@ -47,10 +47,17 @@ def bubble_text(text) -> str:
     return line if len(line) <= MAX_BUBBLE else line[:MAX_BUBBLE - 1] + "…"
 
 
+def overlay_command(frozen: bool | None = None, executable: str | None = None) -> list[str]:
+    """How to start the overlay: the script from a checkout; in the installed app the program itself (cody-cli.exe
+    cannot run a .py file, and overlay.py is not on disk there), with --overlay (cody/cli.py)."""
+    frozen = getattr(sys, "frozen", False) if frozen is None else frozen
+    return [executable or sys.executable, "--overlay"] if frozen else [executable or sys.executable, str(OVERLAY)]
+
+
 def start_overlay() -> subprocess.Popen:
     """The overlay process, with no console window and nothing on our stdout (it belongs to MCP)."""
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
-    return subprocess.Popen([sys.executable, str(OVERLAY)], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
+    return subprocess.Popen(overlay_command(), stdin=subprocess.PIPE, stdout=subprocess.DEVNULL,
                             stderr=subprocess.DEVNULL, creationflags=flags)
 
 
@@ -73,10 +80,13 @@ class Pointer:
         return png, view
 
     def point(self, x, y, text) -> tuple[int, int]:
-        """Sends the mini Cody to (x, y) of the latest look picture. ValueError: "unsupported" (not Windows), "look"
-        (no look yet in this session) or "outside" (the point is off the picture)."""
-        if sys.platform != "win32" or importlib.util.find_spec("tkinter") is None:
+        """Sends the mini Cody to (x, y) of the latest look picture. ValueError: "unsupported" (not Windows),
+        "missing" (this build has no tkinter to draw it with), "look" (no look yet in this session) or "outside"
+        (the point is off the picture)."""
+        if sys.platform != "win32":
             raise ValueError("unsupported")
+        if importlib.util.find_spec("tkinter") is None:
+            raise ValueError("missing")
         with self._lock:
             view = self._view
         if view is None:

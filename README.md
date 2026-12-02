@@ -12,7 +12,7 @@
 
 <p align="center">
   <a href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe"><img alt="Download Cody for Windows (CodySetup.exe)" src="https://img.shields.io/badge/Download%20Cody-for%20Windows-ff8a3d?style=for-the-badge&logo=windows11&logoColor=white"></a>
-  <a href="https://baconshow.github.io/cody/"><img alt="Download page" src="https://img.shields.io/badge/Download%20page-baconshow.github.io%2Fcody-2b2b2b?style=for-the-badge"></a>
+  <a href="https://cody.pet/"><img alt="Download page" src="https://img.shields.io/badge/Download%20page-cody.pet-2b2b2b?style=for-the-badge"></a>
 </p>
 
 <p align="center"><sub>Free and open source (MIT) · runs on the Claude plan you already have · no API key · nothing is sent to the author</sub></p>
@@ -24,6 +24,7 @@
   <a href="#it-redraws-itself">It redraws itself</a> ·
   <a href="#install-in-three-steps">Install</a> ·
   <a href="#questions">Questions</a> ·
+  <a href="docs/ARCHITECTURE.md">How it works</a> ·
   <a href="docs/MANUAL.md">Full manual</a>
 </p>
 
@@ -39,6 +40,9 @@
 
 Most AI companions are a chat window in a costume. Cody is the other way around: the costume is on the outside, and
 inside is Claude Code itself, the same agent that edits your files, runs your tests and ships your work.
+
+**Is Cody a chatbot?** No. Cody is not an AI of its own. It carries your voice to the Claude Code session already on
+your computer: your own Claude Code, on your own Claude subscription. You bring no API key and open no new account.
 
 - **It sees.** Every Claude Code session on your computer, live, in a terminal or in the Claude Desktop app's Code
   tab. Claude searches: Cody grabs a magnifier. Claude writes code: Cody types on a tiny keyboard. Something fails: a
@@ -129,6 +133,12 @@ you bring a key.
 > **Unofficial fan project.** Not affiliated with, endorsed by or sponsored by Anthropic. Claude and Claude Code are
 > trademarks of Anthropic, PBC. Cody is fan art. Not related to Sourcegraph's Cody either.
 
+
+## How it works
+
+Three small programs on your computer and one page. None of them is an AI: the thinking is done by the Claude Code
+you already have. Cody reads what Claude Code writes, speaks for it and carries your words to it.
+The whole picture, with diagrams: [How Cody works](docs/ARCHITECTURE.md).
 
 ## Code signing policy
 

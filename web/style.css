@@ -69,11 +69,13 @@ body.with-gallery { overflow-y: auto; }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* the voice conversation caption: what you said and what the mascot answered, at the top, without covering the face */
+/* the voice conversation caption: what you said and what the mascot answered, at the top, without covering the face.
+   The letters follow the window (a small one gets small letters), and a long sentence shows its last lines only */
 .caption {
   position: fixed; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%);
-  max-width: min(92vw, 900px); margin: 0; padding: 6px 14px; border-radius: 8px;
-  background: rgba(0, 0, 0, .62); color: var(--mascot-ink); font-size: 21px; line-height: 1.1; letter-spacing: .03em;
+  max-width: min(92vw, 900px); max-height: 26vh; overflow: hidden; display: flex; flex-direction: column;
+  justify-content: flex-end; margin: 0; padding: 6px 14px; border-radius: 8px;
+  background: rgba(0, 0, 0, .62); color: var(--mascot-ink); font-size: clamp(11px, 3.4vmin, 21px); line-height: 1.15; letter-spacing: .03em;
   text-align: center; pointer-events: none; opacity: 0; transition: opacity .25s ease;
 }
 .caption.visible { opacity: 1; }
@@ -109,21 +111,23 @@ body.with-gallery { overflow-y: auto; }
    the face is held). Amber: it cannot hear, and the words say why. A tap switches listening on and off. Quiet on
    purpose: a small dot with a soft glow, a gentle breath when taking a command (it sits beside the face all day) */
 .wake {
-  right: max(20px, env(safe-area-inset-right)); bottom: max(20px, env(safe-area-inset-bottom));
+  /* a small window pulls it hard into the corner, off the figure's legs: the gap follows the window, up to 20px */
+  right: max(min(20px, 1.5vmin), env(safe-area-inset-right)); bottom: max(min(20px, 1.5vmin), env(safe-area-inset-bottom));
   padding-left: 12px; color: var(--panel-ink-2);
 }
 .wake::before {
   content: ''; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--status-fail);
   transition: transform .12s ease-out, background-color .2s ease;
 }
-/* on, it also glows: the state is not told by the color alone */
-.wake[aria-pressed="true"]::before { background: var(--status-ok); box-shadow: 0 0 5px 1px rgba(76, 207, 114, .45); }
+/* on and waiting for its name: a small, deep green light with a faint glow (the state is not told by the color alone) */
+.wake[aria-pressed="true"]::before { width: 6px; height: 6px; margin: 1px; background: #2f8a28; box-shadow: 0 0 4px 1px rgba(47, 138, 40, .4); }
 .wake.heard::before { transform: scale(1.2); }
 .wake[data-state="awake"] { color: var(--panel-ink); }
-.wake[data-state="awake"]::before { background: var(--status-ok); animation: wake-listening 1.4s ease-in-out infinite; }
+/* heard its name and listening to you: full size, a brighter green, a glow of the same green */
+.wake[data-state="awake"]::before { width: 8px; height: 8px; margin: 0; background: #5fe84f; animation: wake-listening 1.4s ease-in-out infinite; }
 @keyframes wake-listening {
-  0%, 100% { transform: scale(1); box-shadow: 0 0 5px 1px rgba(76, 207, 114, .45); }
-  50% { transform: scale(1.35); box-shadow: 0 0 8px 3px rgba(76, 207, 114, .55); }
+  0%, 100% { transform: scale(1); box-shadow: 0 0 6px 1px rgba(95, 232, 79, .55); }
+  50% { transform: scale(1.35); box-shadow: 0 0 10px 3px rgba(95, 232, 79, .7); }
 }
 .wake[data-state="trouble"] { color: #ffc457; }
 .wake[data-state="trouble"]::before { background: var(--status-warn); box-shadow: 0 0 5px 1px rgba(255, 176, 32, .45); }

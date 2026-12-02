@@ -7,7 +7,7 @@
   <meta name="description" content="Hey Cody gives Claude Code ears, a voice and a face. Say what you want and the real Claude Code on your computer does it. Free, open source, no API key, nothing leaves your computer.">
   <meta property="og:title" content="Hey Cody · Claude Code, out of the window">
   <meta property="og:description" content="Say what you want. The real Claude Code on your computer does it, then comes to get you when it is done.">
-  <meta property="og:image" content="https://baconshow.github.io/cody/media/feature-graphic.png">
+  <meta property="og:image" content="https://cody.pet/media/feature-graphic.png">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="icon.png">
@@ -173,6 +173,24 @@
     .choose strong { display: block; font-weight: 400; font-size: 60px; line-height: 1; letter-spacing: -0.03em; }
     .choose p { margin: 12px 0 24px; color: var(--ink-2); }
     @media (max-width: 620px) { .choose { grid-template-columns: 1fr; } }
+    button.button { border: 0; font: inherit; cursor: pointer; }
+    .thanks { width: min(440px, calc(100vw - 32px)); padding: 32px 24px 24px; border: 1px solid var(--line); border-radius: 32px;
+      background: var(--panel); color: var(--ink); text-align: center; box-shadow: 0 24px 80px var(--shadow); }
+    .thanks::backdrop { background: rgba(20, 16, 12, 0.55); backdrop-filter: blur(6px); }
+    .thanks h3 { font-weight: 400; font-size: 30px; line-height: 36px; letter-spacing: -0.02em; }
+    .thanks > p { margin: 8px 0 24px; color: var(--ink-2); }
+    .thanks .close { position: absolute; top: 12px; right: 12px; width: 40px; height: 40px; border: 0; border-radius: 9999px;
+      background: transparent; color: var(--ink-2); font: inherit; font-size: 24px; line-height: 1; cursor: pointer; }
+    .thanks .close:hover { background: var(--panel-2); color: var(--ink); }
+    .thanks .way { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .thanks .way + .way { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+    .thanks .way small { font: 12px/16px var(--mono); letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent); }
+    .thanks .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+    .thanks .chips button { padding: 8px 12px; border: 1px solid var(--line); border-radius: 9999px; background: transparent;
+      color: var(--ink); font: inherit; font-size: 14px; line-height: 20px; cursor: pointer; transition: background 300ms var(--ease); }
+    .thanks .chips button[aria-pressed="true"] { background: var(--button); border-color: var(--button); color: var(--on-button); }
+    .thanks img { width: 208px; height: 208px; border-radius: 16px; background: #fff; }
+    .thanks .hint { min-height: 20px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
     .extra { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 16px; }
     .extra div { padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink-2); }
     .extra b { display: block; margin-bottom: 4px; font-weight: 400; font-size: 18px; line-height: 28px; color: var(--ink); }
@@ -389,7 +407,7 @@
       <div><h3>Light on tokens</h3><p>Watching costs zero: Cody reads the events Claude Code already writes. A screenshot or a usage check is answered on the spot and never reaches Claude.</p></div>
       <div><h3>No key needed</h3><p>Nothing to paste to get started. Cody talks with its own sounds or your device's voice.</p></div>
       <div><h3>Your key, if you want one</h3><p>Want a studio voice? Bring your own ElevenLabs key. It is saved on your computer and used from there.</p></div>
-      <div><h3>No cloud</h3><p>Your voice, your code and your memory stay on your computer. There is nothing for us to see.</p></div>
+      <div><h3>No collection</h3><p>Cody collects nothing. Your code and your memory stay on your computer. Your words go to your own Claude Code, on your own Claude subscription. Besides that, only your browser's speech recognition, and ElevenLabs if you bring a key.</p></div>
       <div><h3>No lock</h3><p>MIT license. Read every line.</p></div>
     </div>
   </section>
@@ -419,14 +437,15 @@
     <div class="choose rise">
       <div><strong>Free</strong><p>The whole thing. No trial, no limits.</p>
         <a class="button" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Download ↓</a></div>
-      <div><strong>$9</strong><p>The same download. You just like Cody.</p>
-        <span class="button ghost" aria-disabled="true">Soon</span></div>
+      <div><strong>$4.99</strong><p>Built at night, by one person, after work. This is the thank-you button.</p>
+        <span class="button ghost" id="thanks-open" aria-disabled="true">Thanks — soon</span></div>
     </div>
   </section>
 
   <section class="wrap" id="questions">
     <div class="head rise"><span class="eyebrow">07 / Before you make it yours</span><h2>A few useful details.</h2></div>
     <div class="sheet rise"><div class="faq">
+      <details><summary><small>What it is</small>Is Cody a chatbot?</summary><p>No. Cody is not an AI of its own. It is a face and a voice for the Claude Code session already on your computer: your own Claude Code, on your own Claude subscription. You bring no API key and open no new account.</p></details>
       <details><summary><small>Usage</small>Does Cody burn my tokens?</summary><p>Watching Claude Code costs nothing. What you say to Cody counts on your Claude plan the same as if you had typed it. Screenshots and usage checks never reach Claude.</p></details>
       <details><summary><small>What you need</small>Do I need a Claude plan?</summary><p>Yes. Cody drives Claude Code, so you need Claude Code installed and signed in. Cody adds no cost on top.</p></details>
       <details><summary><small>Other agents</small>Does it work with ChatGPT or Codex?</summary><p>Not yet. Cody is made for Claude Code only.</p></details>
@@ -445,6 +464,22 @@
 </main>
 
 <button class="buddy" id="buddy" type="button" aria-haspopup="dialog" aria-label="Talk to Cody" title="Talk to Cody"></button>
+<dialog class="thanks" id="thanks" aria-labelledby="thanks-title">
+  <button class="close" type="button" id="thanks-close" aria-label="Close">×</button>
+  <h3 id="thanks-title">Say thanks</h3>
+  <p>Cody stays free either way.</p>
+  <div class="way" id="thanks-card-way" hidden>
+    <small>Card, Apple Pay, Google Pay</small>
+    <a class="button" id="thanks-card" rel="noopener" target="_blank">Say thanks, $4.99 ↗</a>
+  </div>
+  <div class="way" id="thanks-pix-way" lang="pt-BR" hidden>
+    <small>Pix</small>
+    <div class="chips" id="thanks-chips" role="group" aria-label="Valor"></div>
+    <img id="thanks-qr" alt="Código QR do Pix" width="208" height="208">
+    <button class="button small" type="button" id="thanks-copy">Copiar código Pix</button>
+    <span class="hint" id="thanks-hint" role="status"></span>
+  </div>
+</dialog>
 <section class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Talk to Cody" hidden>
   <button class="close" id="stage-close" type="button">Close ×</button>
   <button class="big" id="stage-cody" type="button" aria-label="Tap Cody and talk"></button>
@@ -687,6 +722,57 @@
     window.addEventListener('scroll', ask, { passive: true });
     window.addEventListener('resize', ask, { passive: true });
     light();
+  })();
+</script>
+<script>
+  // the thank-you box: the card link and the Pix codes come from thanks/pay.json, written when the site is published
+  // (tools/thanks.py). Until one of them exists the button stays "soon". Paying happens at the bank or at the card
+  // company: this page never sees a card, a name or an amount.
+  (function () {
+    var slot = document.getElementById('thanks-open'), box = document.getElementById('thanks');
+    if (!slot || !box || !box.showModal || !window.fetch) return;
+    var money = function (cents) { return 'R$ ' + (cents / 100).toFixed(2).replace('.', ','); };
+    fetch('thanks/pay.json').then(function (r) { return r.ok ? r.json() : {}; }).then(function (pay) {
+      var card = typeof pay.card === 'string' && pay.card.indexOf('https://buy.stripe.com/') === 0 ? pay.card : '';
+      var pix = (Array.isArray(pay.pix) ? pay.pix : []).filter(function (p) {
+        return p && typeof p.code === 'string' && /^pix-[a-z0-9]+\.svg$/.test(p.image);
+      });
+      if (!card && !pix.length) return;
+      if (card) { document.getElementById('thanks-card').href = card; document.getElementById('thanks-card-way').hidden = false; }
+      if (pix.length) {
+        var way = document.getElementById('thanks-pix-way'), chips = document.getElementById('thanks-chips');
+        var image = document.getElementById('thanks-qr'), hint = document.getElementById('thanks-hint'), chosen = null;
+        var choose = function (p, button) {
+          chosen = p;
+          image.src = 'thanks/' + p.image;
+          hint.textContent = p.cents ? '' : 'Você digita o valor no app do banco.';
+          Array.prototype.forEach.call(chips.children, function (b) { b.setAttribute('aria-pressed', String(b === button)); });
+        };
+        pix.forEach(function (p) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.textContent = p.cents ? money(p.cents) : 'Outro valor';
+          b.addEventListener('click', function () { choose(p, b); });
+          chips.appendChild(b);
+        });
+        choose(pix[Math.min(1, pix.length - 1)], chips.children[Math.min(1, pix.length - 1)]);
+        document.getElementById('thanks-copy').addEventListener('click', function () {
+          var done = function (ok) { hint.textContent = ok ? 'Código copiado. Cole no app do banco.' : 'Não deu para copiar. Use o código QR.'; };
+          if (!navigator.clipboard) return done(false);
+          navigator.clipboard.writeText(chosen.code).then(function () { done(true); }, function () { done(false); });
+        });
+        way.hidden = false;
+        if (/^pt\b/i.test(navigator.language || '')) box.insertBefore(way, document.getElementById('thanks-card-way'));
+      }
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'button';
+      open.textContent = 'Say thanks';
+      open.addEventListener('click', function () { box.showModal(); });
+      slot.replaceWith(open);
+      document.getElementById('thanks-close').addEventListener('click', function () { box.close(); });
+      box.addEventListener('click', function (e) { if (e.target === box) box.close(); });
+    }).catch(function () { /* the button stays "soon" */ });
   })();
 </script>
 <script type="module">
