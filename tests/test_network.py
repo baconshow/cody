@@ -63,7 +63,7 @@ class NetworkTest(unittest.TestCase):
             return fake_run(RUNNING, SERVED if len(calls) > 2 else {})(args, **kwargs)
         self.assertEqual(network.serve(7420, run)["hosts"], ["pc.tail1234.ts.net:8443"])
         self.assertTrue(all("funnel" not in " ".join(c) for c in calls))
-        self.assertIn(["tailscale", "serve", "--bg", "--https=443", "7420"], calls)
+        self.assertIn(["tailscale", "serve", "--bg", "--https=8443", "7420"], calls)
 
 
 class ServerSideTest(unittest.TestCase):
