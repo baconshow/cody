@@ -1,11 +1,12 @@
 name: Landing page
 
-# Publishes site/ (plus the README's media, the font and the icon) to GitHub Pages. Needs Pages set to "GitHub Actions" in the repository
-# settings (docs/BACON-TODO.md).
+# Builds landing/ (React, two static pages) and publishes it to GitHub Pages. The build copies what the page reuses from
+# the repository (the README's media, the font, the icon, the app's 3D Cody) into landing/public. Needs Pages set to
+# "GitHub Actions" in the repository settings (docs/BACON-TODO.md).
 on:
   push:
     branches: [main]
-    paths: [site/**, docs/media/**, web/fonts/**, web/icon-192.png, web/js/**, web/vendor/**, tools/thanks.py, cody/qr.py]
+    paths: [landing/**, site/**, docs/media/**, web/fonts/**, web/icon-192.png, web/js/**, web/vendor/**, web/skins/**, web/scenes/**, tools/thanks.py, cody/qr.py, .github/workflows/pages.yml]
   workflow_dispatch:
 
 permissions:
@@ -25,19 +26,21 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - name: Media, font and icon the page uses
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+      - name: Build the page
+        working-directory: landing
         run: |
-          mkdir -p site/media site/fonts
-          cp docs/media/*.gif docs/media/home/*.jpg docs/media/play/feature-graphic.png site/media/
-          cp web/fonts/*.woff2 site/fonts/
-          cp web/icon-192.png site/icon.png
-          mkdir -p site/app
-          cp -r web/js web/vendor site/app/
+          npm ci
+          npm run build
       - name: The thank-you box (card link and Pix codes, from site/thanks.json)
-        run: python3 tools/thanks.py site/thanks.json site/thanks
+        run: python3 tools/thanks.py site/thanks.json landing/dist/thanks
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: site
+          path: landing/dist
       - id: deployment
         uses: actions/deploy-pages@v4
