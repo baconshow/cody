@@ -19,7 +19,8 @@ class SpokenTextTest(unittest.TestCase):
             self.assertEqual(voice.spoken_text(text, "eleven_flash_v2_5"), text)
 
     def test_a_reply_that_is_only_a_mark_is_not_sent_to_a_model_that_would_read_it(self):
-        with mock.patch.object(voice, "_api_key", return_value="k"),                 mock.patch.object(voice, "_ask_eleven", side_effect=AssertionError("must not be called")):
+        never = AssertionError("must not be called")
+        with mock.patch.object(voice, "_api_key", return_value="k"), mock.patch.object(voice, "_ask_eleven", side_effect=never):
             with self.assertRaises(voice.VoiceError) as caught:
                 voice._eleven("[laughs]", {"voice_id": "v", "model": "eleven_flash_v2_5"}, "en")
         self.assertEqual(caught.exception.status, 404)
