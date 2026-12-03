@@ -21,7 +21,9 @@ from cody import hooks
 from cody.store import data_dir, read_json, write_atomic
 
 TIMEOUT_S = 8
-HTTPS_PORTS = (443, *range(8443, 8451))
+# Cody takes a port of its own on the tailnet, never 443: the plain address belongs to whatever the person already
+# serves there (or will), and a Cody on it would open in place of their own site, or theirs in place of Cody
+HTTPS_PORTS = tuple(range(8443, 8451))
 TAGGED = "tagged-devices"         # the "login" of a tagged machine: it says nothing about who holds the phone
 
 

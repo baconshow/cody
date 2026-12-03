@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cody · O Claude Code fora do terminal</title>
+  <meta name="description" content="O Cody dá ouvidos, voz e rosto ao Claude Code do seu terminal. Fale com sessões reais, coordene agentes e acompanhe o trabalho longe do teclado. Gratuito, código aberto, sem chave de API.">
+  <meta name="theme-color" content="#0b0908">
+  <meta property="og:title" content="Cody · O Claude Code fora do terminal">
+  <meta property="og:description" content="Fale com o Claude Code real do seu computador. Ele faz o trabalho e vem te chamar quando termina.">
+  <meta property="og:image" content="https://cody.pet/media/feature-graphic.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="pt-BR" href="https://cody.pet/pt.html">
+  <link rel="alternate" hreflang="en" href="https://cody.pet/">
+  <link rel="icon" href="icon.png">
+  <link rel="preload" href="fonts/varelaround-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    // o tema guardado entra antes de pintar, para não piscar; o site.js cuida do botão depois
+    try { var t = localStorage.getItem('cody-site-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <script type="importmap">
+  { "imports": { "three": "./app/vendor/three/build/three.module.js", "three/": "./app/vendor/three/" } }
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

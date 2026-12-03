@@ -21,7 +21,7 @@ import urllib.request
 from collections import OrderedDict, deque
 from pathlib import Path
 
-from cody import hooks, screen, timers, uploads, usage
+from cody import hooks, quick, screen, timers, uploads, usage
 from cody.channel import channel_file
 from cody.desktop import copy_image
 
@@ -60,6 +60,8 @@ MAX_VOICES = 300                                 # what the list in Settings sho
 MAX_VOICES_BYTES = 4 * 1024 * 1024
 MAX_AUDIO_BYTES = 4 * 1024 * 1024                # a reply of MAX_TEXT characters is well under 1 MB of mp3
 ELEVEN_TIMEOUT_S = 30
+MARK_MODELS = frozenset({"eleven_v3"})           # the models that act a mark out instead of reading it
+ACTING_MARK = re.compile(r"\[[a-z][a-z ]{1,22}\]")   # "[laughs]", "[clears throat]": lowercase words only, so "[1]" stays
 ELEVEN_LANGUAGE = {"en": "en", "pt-BR": "pt"}
 MAX_AUDIOS = 50                                  # as many as the channel keeps; in memory only, never on disk
 MAX_SYNTHESES_PER_MINUTE = 20                    # a leaked token can not drain your ElevenLabs credits
@@ -136,13 +138,17 @@ def quick_print(language: str = "en", capture=screen.capture) -> dict:
 
 def say(body: dict, path: Path | None = None, language: str = "en", capture=screen.capture) -> dict:
     """POST /api/voice {"text"} -> {"request_id"}: what you said becomes a message in the channel's session. A short
-    "take a screenshot" is answered on the spot instead ({"request_id": "", "quick": {...}}), channel or no channel."""
+    "take a screenshot" is answered on the spot instead ({"request_id": "", "quick": {...}}), channel or no channel;
+    so are the usage question and what cody/quick.py knows (quiet: no shutter sound before the words)."""
     text = validate_text((body or {}).get("text"))
     if is_print_command(text):
         return quick_print(language, capture)
     if usage.is_usage_question(text):              # "how much usage do I have left?": from usage.json, no Claude
         known = usage.read()                        # said in full; the two numbers stay in the box on screen
         return {"request_id": "", "quick": {"text": usage.phrase(known, language), "show": usage.short(known, language), "image": None}}
+    known = quick.answer(text, language)           # the clock, the date, the timers, "hi", "thanks": no Claude either
+    if known is not None:
+        return {"request_id": "", "quick": {"text": known, "image": None, "quiet": True}}
     channel = _channel(path)
     if channel is None:
         raise VoiceError(503, "the voice channel is not open")
@@ -255,11 +261,22 @@ def _is_mp3(data: bytes) -> bool:
     return data[:3] == b"ID3" or (len(data) > 1 and data[0] == 0xFF and data[1] & 0xE0 == 0xE0)
 
 
+def spoken_text(text: str, model: str) -> str:
+    """The text as this model should receive it. Acting marks ("[laughs]", "[whispers]") are directions for the
+    models in MARK_MODELS; any other model reads them out loud, word for word, so for those they are taken out."""
+    if model in MARK_MODELS:
+        return text
+    return re.sub(r"\s{2,}", " ", ACTING_MARK.sub(" ", text)).strip()
+
+
 def _eleven(text: str, voice: dict, language: str) -> bytes:
     """The mp3 of the reply in the configured ElevenLabs voice."""
     key = _api_key()
     if not key:
         raise VoiceError(503, "no ElevenLabs API key on this computer")
+    text = spoken_text(text, voice["model"])
+    if not text:                                       # only a mark ("[laughs]") and a model that cannot act it
+        raise VoiceError(404, "nothing to say in this voice")
     body = {"text": text, "model_id": voice["model"], "language_code": ELEVEN_LANGUAGE.get(language, "en")}
     request = urllib.request.Request(ELEVEN_URL.format(voice=voice["voice_id"]), method="POST",
                                      data=json.dumps(body, ensure_ascii=False).encode("utf-8"),

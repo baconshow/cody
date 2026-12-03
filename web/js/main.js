@@ -318,7 +318,7 @@ function wirePointer(faces, cycle, request, local) {
     request();
   });
   window.addEventListener('keydown', (e) => {
-    if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body) poke();   // not while typing in a field
+    if ((e.key === ' ' || e.key === 'Enter') && e.target === document.body && !e.repeat) poke();   // not while typing in a field, once per press (the space bar held is also how you talk: voice.js)
   });
 }
 

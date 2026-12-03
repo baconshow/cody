@@ -43,5 +43,30 @@ class HungCodyTest(unittest.TestCase):
         self.assertFalse(tray.answers("http://127.0.0.1:9/", timeout=1))
 
 
+
+class ServeTest(unittest.TestCase):
+    def test_tray_ends_when_the_server_stops_by_itself(self):
+        """The page's Restart button stops only the server; the tray has to end too, or the port stays held."""
+        calls = []
+
+        class Server:
+            def serve_forever(self, poll_interval):
+                calls.append("served")
+
+        tray.serve(Server(), lambda: calls.append("tray ended"))
+        self.assertEqual(calls, ["served", "tray ended"])
+
+    def test_tray_ends_when_serving_fails(self):
+        calls = []
+
+        class Server:
+            def serve_forever(self, poll_interval):
+                raise OSError("socket gone")
+
+        with self.assertRaises(OSError):
+            tray.serve(Server(), lambda: calls.append("tray ended"))
+        self.assertEqual(calls, ["tray ended"])
+
+
 if __name__ == "__main__":
     unittest.main()

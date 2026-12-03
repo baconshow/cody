@@ -10,6 +10,14 @@
 // often the second guess. Accents and capitals do not matter. A session that went quiet for too long without ever
 // ending (it happens) is started again.
 //
+// Recognition in Portuguese writes "Cody" as "code" most of the time. So "code" or "cold" said alone, once or a few
+// times ("code, code, code"), is somebody calling it, in either language; and in Portuguese, where no sentence
+// starts with those words, they also count at the start of a sentence ("code abre a página").
+//
+// A sentence is not sent the moment recognition calls a piece of it final: a breath in the middle ("open... the
+// page") makes a piece final, and what came after it used to arrive alone, as a second command. It is sent when
+// nothing more is heard for WAKE.settle.
+//
 //   findCommand(text) → { woke, command }   whether the wake word is there and what came after it
 //   createWakeWord({ Recognizer, onWake, onPartial, onCommand, onGiveUp, onDenied, onHeard, onTrouble }) →
 //     { start(), stop(), pause(), resume(), open(ms), rest(), active, awake }
@@ -26,7 +34,8 @@ import { joinTranscript } from './transcript.js';
 import { language, locale } from './i18n.js';
 
 // wait: how long it waits for the command after the word · stale: a session silent this long is started again
-export const WAKE = Object.freeze({ wait: 8000, restart: 350, minimum: 2, stale: 45000, guesses: 4 });
+// settle: how long after a final piece it waits for more of the same sentence before sending it
+export const WAKE = Object.freeze({ wait: 8000, restart: 350, minimum: 2, stale: 45000, guesses: 4, settle: 900 });
 // "Cody" or "Claude" as recognition tends to write them, without accents (the text is compared without them too)
 const NAMES = Object.freeze({
   en: ['cody', 'kody', 'codi', 'kodi', 'codie', 'codey', 'cory', 'corey', 'kory', 'claude', 'claud', 'cloud', 'clod', 'clode'],
@@ -51,15 +60,23 @@ const group = (words) => `(?:${words.join('|').replace(/ /g, String.raw`\s+`)})`
 const word = (lang) => new RegExp(
   String.raw`\b${group(HEY[lang])}[\s,]+${group([...NAMES[lang], ...NEAR[lang]])}${END}|\b${group(NAMES[lang])}${END}`, 'i');
 const WORD = Object.freeze({ en: word('en'), 'pt-BR': word('pt-BR') });
+// what recognition writes for "Cody" said by itself; kept short, since these are also everyday words
+const CALL = ['code', 'codes', 'cold', 'cod', 'kod', 'coude', 'coud'];
+const ALONE = new RegExp(String.raw`^\s*(?:${group(CALL)}${END}){1,4}$`, 'i');           // "code", "code code code"
+const FIRST = new RegExp(String.raw`^\s*(?:${group(CALL)}${END})+(?=\S)`, 'i');         // "code abre a página" (pt-BR only)
 
 // the text without accents, letter for letter (the same length, so a place in one is the same place in the other)
 const plain = (text) => text.replace(/[^\u0000-\u007f]/g, (ch) => ch.normalize('NFD')[0]);
 
 export function findCommand(text) {
   const said = String(text || '').normalize('NFC');
-  const found = (WORD[language()] ?? WORD.en).exec(plain(said));
-  if (!found) return { woke: false, command: '' };
-  return { woke: true, command: said.slice(found.index + found[0].length).trim() };
+  const flat = plain(said);
+  const found = (WORD[language()] ?? WORD.en).exec(flat);
+  if (found) return { woke: true, command: said.slice(found.index + found[0].length).trim() };
+  if (ALONE.test(flat)) return { woke: true, command: '' };
+  const first = language() === 'pt-BR' ? FIRST.exec(flat) : null;
+  if (first) return { woke: true, command: said.slice(first[0].length).trim() };
+  return { woke: false, command: '' };
 }
 
 // what was heard: recognition's first guess and, for the last piece, its other guesses
@@ -73,7 +90,8 @@ function guesses(results) {
 export function createWakeWord({
   Recognizer, onWake, onPartial, onCommand, onGiveUp, onDenied = () => {}, onHeard = () => {}, onTrouble = () => {},
 }) {
-  const st = { active: false, paused: false, recognition: null, awake: false, giveUp: 0, restart: 0, stale: 0, wait: WAKE.wait };
+  const st = { active: false, paused: false, recognition: null, awake: false, giveUp: 0, restart: 0, stale: 0, wait: WAKE.wait,
+    settle: 0, pending: '' };
 
   // waits for the command; every word heard meanwhile pushes the end of the wait further
   function expect(ms = st.wait) {
@@ -83,8 +101,17 @@ export function createWakeWord({
     st.giveUp = setTimeout(() => { st.awake = false; onGiveUp(); }, ms);
   }
 
+  // the sentence may not be over: it is sent when nothing more of it is heard for a moment
+  function settle(command) {
+    clearTimeout(st.settle);
+    st.pending = command;
+    st.settle = setTimeout(() => deliver(st.pending), WAKE.settle);
+  }
+
   function deliver(command) {
     st.awake = false;
+    st.pending = '';
+    clearTimeout(st.settle);
     clearTimeout(st.giveUp);
     onCommand(command);
     st.recognition?.stop();                              // start again clean: the sentence is done
@@ -101,10 +128,13 @@ export function createWakeWord({
     // restarted after the silence) or the microphone was left open: the whole sentence is the command
     const found = heard.map(findCommand).find((f) => f.woke);
     if (!found && !st.awake) return;
-    const command = found ? found.command : heard[0];
+    // a piece already final waits in st.pending: what recognition restarted with is the rest of the same sentence
+    const said = found ? found.command : heard[0];
+    const command = !found && st.pending && !heard[0].startsWith(st.pending) ? `${st.pending} ${said}`.trim() : said;
     if (!st.awake) { expect(WAKE.wait); onWake(); } else if (command) expect();   // still talking: no giving up mid-sentence
     if (command) onPartial(command);
-    if (final && command.length >= WAKE.minimum) deliver(command);
+    if (final && command.length >= WAKE.minimum) settle(command);
+    else if (command) clearTimeout(st.settle);            // still talking: the sentence goes on
   }
 
   // a session that neither hears nor ends is started again
@@ -152,9 +182,9 @@ export function createWakeWord({
     get active() { return st.active; },
     get awake() { return st.awake; },
     start() { st.active = true; begin(); },
-    stop() { st.active = false; st.awake = false; clearTimeout(st.giveUp); halt(); },
+    stop() { st.active = false; st.awake = false; st.pending = ''; clearTimeout(st.giveUp); clearTimeout(st.settle); halt(); },
     pause() { st.paused = true; halt(); },
-    rest() { st.awake = false; clearTimeout(st.giveUp); },   // no longer waiting for a command (the mascot is about to speak)
+    rest() { st.awake = false; st.pending = ''; clearTimeout(st.giveUp); clearTimeout(st.settle); },   // no longer waiting for a command (the mascot is about to speak)
     resume() { st.paused = false; begin(); },
     // the microphone stays open for a command without the word (after an answer); false when it is not listening
     open(ms = WAKE.wait) {

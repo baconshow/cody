@@ -323,7 +323,7 @@ class VoiceTest(unittest.TestCase):
     def test_closed_channel(self):
         missing = Path(tempfile.gettempdir()) / "cody-missing" / "channel.json"
         with self.assertRaises(voice.VoiceError) as caught:
-            voice.say({"text": "hi"}, missing)
+            voice.say({"text": "run the tests"}, missing)
         self.assertEqual(caught.exception.status, 503)
         self.assertEqual(voice.replies("0", missing), {"channel": False, "session": None, "replies": []})
 

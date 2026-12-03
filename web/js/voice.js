@@ -1,5 +1,7 @@
 // voice.js — voice commands for Claude (the mascot's voice channel: a Claude Code session running on the computer).
-// Two ways to talk: hold the face, or call "Cody" (wake-word.js). The browser's speech recognition transcribes (in
+// Three ways to talk: hold the face, hold the space bar while this page has the focus, or call "Cody"
+// (wake-word.js). The space bar is an ordinary key event the browser gives the page in focus: nothing is listened to
+// outside this window and no other key is looked at. The browser's speech recognition transcribes (in
 // Chrome on Android, through Google's service), the text goes to /api/voice and the face thinks until the reply
 // arrives (/api/voice/replies). The reply is spoken in the mascot's voice (voice-audio.js: ElevenLabs, or the
 // device's own voice) and stays in the caption; a link, command or path Claude asked to show appears in the box at
@@ -40,6 +42,15 @@ import { createWakeWord } from './wake-word.js';
 import { locale } from './i18n.js';
 
 export { joinTranscript };
+
+// the key that is held to talk: the space bar alone, pressed once (not its auto-repeat), and never while typing in
+// a field or with a button, a link or a dialog in focus (there the space bar already means something)
+export function isTalkKey(event) {
+  if (!event || event.code !== 'Space' || event.repeat) return false;
+  if (event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return false;
+  const tag = String(event.target?.tagName || 'BODY').toUpperCase();
+  return tag === 'BODY' || tag === 'HTML';
+}
 
 export const VOICE = Object.freeze({
   hold: 350, wait: 180000, caption: 9000, fast: 1200, slow: 4000, lowVoice: 2200, didntCatch: 3000,
@@ -204,7 +215,7 @@ export function createVoice({
       const r = await api.voice(text);
       if (r?.quick) {                                    // answered on the spot ("Cody, take a screenshot"): the shutter, then the word
         caption(t('mascot.voice.you', { text }), false);
-        await audio.play('snap');
+        if (!r.quick.quiet) await audio.play('snap');
         speak({ text: String(r.quick.text || ''), show: r.quick.show ? String(r.quick.show) : null,
           image: r.quick.image ? String(r.quick.image) : null }, true);
         return;
@@ -251,6 +262,17 @@ export function createVoice({
   target.addEventListener('pointerdown', pressed);
   for (const event of ['pointerup', 'pointercancel', 'pointerleave']) target.addEventListener(event, released);
   win.addEventListener?.('pointerdown', () => audio.unlock());   // the browser only plays sound after a tap
+  // the space bar held: the same as holding the face, for as long as this page has the focus
+  let keyDown = false;
+  win.addEventListener?.('keydown', (e) => {
+    if (!isTalkKey(e)) return;
+    e.preventDefault?.();                                  // the page does not scroll
+    keyDown = true;
+    audio.unlock();
+    pressed();
+  });
+  win.addEventListener?.('keyup', (e) => { if (keyDown && e?.code === 'Space') { keyDown = false; released(); } });
+  win.addEventListener?.('blur', () => { if (keyDown) { keyDown = false; released(); } });   // the window lost the focus mid-sentence
 
   return {
     volume: () => audio.volume(),

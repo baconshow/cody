@@ -100,6 +100,16 @@ def start_voice(config: dict, opener=launcher.open_voice_window) -> str | None:
     return opener(launcher.voice_folder(None, config, Path.home()))
 
 
+def serve(server, done) -> None:
+    """Serves until the server is told to stop, then ends the tray too. The page's Restart button stops only the
+    server (server.restart_later): without this the tray went on, the process never ended, it kept the port without
+    answering on it, and no new Cody started."""
+    try:
+        server.serve_forever(poll_interval=0.5)
+    finally:
+        done()
+
+
 def actions(config: dict, stop, open_url=webbrowser.open, restart=None) -> dict:
     """What each menu entry does, by key (kept apart from pystray so it can be tested anywhere)."""
     def voice():
@@ -172,7 +182,6 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         time.sleep(1)
         app, server = start(config)
-    threading.Thread(target=server.serve_forever, kwargs={"poll_interval": 0.5}, daemon=True).start()
     LOG.info("Cody is up at %s", page(config))
     if not background:
         threading.Timer(0.8, webbrowser.open, args=(page(config),)).start()
@@ -180,6 +189,7 @@ def main(argv: list[str] | None = None) -> int:
         if problem:
             LOG.warning("%s", problem)
     icon = pystray.Icon("cody", Image.open(ICON), title(config))
+    threading.Thread(target=serve, args=(server, icon.stop), daemon=True).start()
 
     def stop():
         server.shutdown()

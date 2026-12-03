@@ -68,9 +68,11 @@ class SetupTest(unittest.TestCase):
         self.assertIn(["serve", "--bg", "--https=8443", "7420"], fake.ran)
         self.assertEqual(config["extra_hosts"], ["pc.tail1234.ts.net:8443"])
 
-    def test_port_443_free_means_a_plain_address(self):
-        config, _ = self.prepare(FakeTailscale())
-        self.assertEqual(config["extra_hosts"], ["pc.tail1234.ts.net"])
+    def test_the_plain_address_is_left_alone_even_when_it_is_free(self):
+        fake = FakeTailscale()
+        config, _ = self.prepare(fake)
+        self.assertIn(["serve", "--bg", "--https=8443", "7420"], fake.ran)
+        self.assertEqual(config["extra_hosts"], ["pc.tail1234.ts.net:8443"])
 
     def test_a_no_is_remembered_until_setup_is_asked_again(self):
         fake = FakeTailscale()

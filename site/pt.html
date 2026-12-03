@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cody · O Claude Code fora do terminal</title>
+  <meta name="description" content="O Cody dá ouvidos, voz e rosto ao Claude Code do seu terminal. Fale com sessões reais, coordene agentes e acompanhe o trabalho longe do teclado. Gratuito, código aberto, sem chave de API.">
+  <meta property="og:title" content="Cody · O Claude Code fora do terminal">
+  <meta property="og:description" content="Fale com o Claude Code real do seu computador. Ele faz o trabalho e vem te chamar quando termina.">
+  <meta property="og:image" content="https://cody.pet/media/feature-graphic.png">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="pt-BR" href="https://cody.pet/pt.html">
+  <link rel="alternate" hreflang="en" href="https://cody.pet/">
+  <link rel="icon" href="icon.png">
+  <script type="importmap">
+  { "imports": { "three": "./app/vendor/three/build/three.module.js", "three/": "./app/vendor/three/" } }
+  </script>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+<canvas id="field" aria-hidden="true"></canvas>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<nav aria-label="Principal">
+  <a class="brand" href="#top" aria-current="page"><img src="icon.png" alt="" width="32" height="32">Cody</a>
+  <span class="links">
+    <a href="#does">O que faz</a>
+    <a href="#say">Fale com ele</a>
+    <a href="#phone">No celular</a>
+    <a href="#questions">Dúvidas</a>
+  </span>
+  <span class="side">
+    <a class="lang" href="./" lang="en" hreflang="en" aria-label="Page in English">EN</a>
+    <button class="theme" id="theme" type="button" aria-label="Trocar entre claro e escuro">◐</button>
+    <a class="button small" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Baixar ↓</a>
+  </span>
+</nav>
+
+<main id="main">
+  <section class="hero wrap" id="top">
+    <div class="glow" aria-hidden="true"><i></i><i></i></div>
+    <h1>O Claude Code fazia de tudo.<br>Menos te ouvir. <span class="beat">Até ontem.</span></h1>
+    <p class="sub"><b>O Cody dá ouvidos, voz e rosto ao Claude Code do seu terminal.</b> Diga "Hey Cody" para acordar ele. Fale com sessões reais,
+      coordene agentes, use as ferramentas que você conectou e acompanhe o trabalho sem ficar grudado no teclado.</p>
+    <p class="sub">Mais controle. Menos tempo olhando para um terminal.</p>
+    <div class="get">
+      <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Windows ↓<small>Instalador</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">macOS<small>Pelo código fonte</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">Linux<small>Pelo código fonte</small></a>
+    </div>
+    <ul class="proof" aria-label="O que você não precisa ter">
+      <li>Gratuito e de código aberto, MIT</li>
+      <li>Sem chave de API</li>
+      <li>Sem conta Cody</li>
+      <li>Roda na sua máquina</li>
+    </ul>
+    <div class="shots rise">
+      <img src="media/cody-at-work.gif" width="360" height="500" alt="O Cody reagindo ao Claude Code: uma lupa enquanto ele procura, confete quando o trabalho termina, um pedido falado virando mudança no código, e o Cody perguntando antes de um comando">
+      <img src="media/cody-start-server.gif" width="360" height="500" loading="lazy" alt="Alguém diz: Cody, inicia o servidor. O Claude acha o projeto, lê a porta e inicia, e o Cody avisa que o servidor está no ar na porta 8787">
+    </div>
+    <p class="caption">Este é o Cody de verdade. Os terminais e os cartões são desenhos, com comandos de exemplo, em inglês.</p>
+  </section>
+
+  <section class="turn wrap rise">
+    <p>Toda ferramenta de IA quer você olhando para uma janela. Você digita. Espera. Confere de novo.</p>
+    <p>Com o Cody, o Claude Code sai da janela e vem falar com você.</p>
+  </section>
+
+  <section class="wrap" id="does">
+    <div class="head rise">
+      <span class="eyebrow">01 / O que faz</span>
+      <h2>Ouvidos, voz, olhos e mãos. <span>Um rosto para o Claude Code.</span></h2>
+      <p>Não é mais um chatbot fantasiado. O Cody se conecta ao Claude Code real do seu computador. Mesmas sessões,
+        mesmos arquivos, mesmas ferramentas, mesmas permissões.</p>
+    </div>
+    <div class="cards">
+      <article class="card rise">
+        <img src="media/voice.jpg" width="640" height="400" loading="lazy" alt="O Cody de lado, ouvindo, com a resposta escrita acima dele">
+        <h3><span>Ouvidos.</span> Diga "Hey Cody" e fale.</h3>
+        <p>"Hey Cody" é a palavra de ativação. Suas palavras vão direto para uma sessão real do Claude Code, com os arquivos do projeto, suas ferramentas
+          e seus servidores MCP. O Cody responde em voz alta, na voz que você escolher.</p>
+      </article>
+      <article class="card rise">
+        <img src="media/thinking.jpg" width="640" height="400" loading="lazy" alt="O Cody com um balão de pensamento sobre a cabeça">
+        <h3><span>Olhos.</span> Ele acompanha todas as sessões.</h3>
+        <p>Uma terminou: o Cody comemora. Outra espera sua permissão: o Cody bate na tela e avisa. Você não precisa
+          ficar de olho em cada terminal.</p>
+      </article>
+      <article class="card rise">
+        <img src="media/code.jpg" width="640" height="400" loading="lazy" alt="O Cody digitando num teclado pequeno, na frente de um monitor cheio de código">
+        <h3><span>Mãos.</span> Ele põe o trabalho para andar.</h3>
+        <p>Peça para editar um arquivo, iniciar um servidor, criar um timer ou capturar a tela. O Cody também passa
+          instruções de uma sessão do Claude Code para outra.</p>
+      </article>
+      <article class="card rise">
+        <img src="media/skins.jpg" width="640" height="400" loading="lazy" alt="Três skins: uma abóbora com chapéu de bruxa, um aviador de óculos redondos, o chefe de óculos escuros e bigode">
+        <h3><span>Um rosto.</span> Ele muda a própria cara.</h3>
+        <p>Peça um bigode, um chapéu de festa ou uma cena inteira. O Claude desenha, o Cody confere e veste. Ou
+          escolha uma skin: a abóbora, o aviador, o chefe.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="wrap" id="harness">
+    <div class="phone">
+      <div class="rise">
+        <span class="eyebrow">Seu harness, em voz alta</span>
+        <h2>Ele opera o harness. <span>Você só fala.</span></h2>
+        <p>O Claude Code é mais do que uma caixa de texto. Tem sessões, subagentes, ferramentas, servidores MCP e
+          permissões. Esse conjunto é o harness. O Cody fica por cima dele: enxerga cada sessão, no terminal ou na aba
+          Code do Claude Desktop, e passa uma tarefa de uma para outra. Um servidor MCP ou dezenas: o Claude usa os que
+          você conectou.</p>
+        <p>E ele conhece o seu sistema. No Windows e no macOS, a calculadora, as notas, os arquivos, as configurações
+          e o gerenciador de tarefas abrem na hora, sem passar pelo Claude. O Windows ainda tem o Paint e a Área de
+          Trabalho Remota.</p>
+      </div>
+      <ul class="say rise">
+        <li><q>Pede para a sessão de pagamentos rodar os testes.</q><span>O Cody manda a instrução para a outra sessão. Ela segue as próprias permissões.</span></li>
+        <li><q>Hey Cody, abre a Área de Trabalho Remota.</q><span>O aplicativo do Windows abre na hora.</span></li>
+        <li><q>Sim.</q><span>O Claude esperava sua permissão. O Cody repassa sua resposta.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap" id="say">
+    <div class="head rise">
+      <span class="eyebrow">02 / Fale com ele</span>
+      <h2>É só falar. <span>Deixe o Claude digitar.</span></h2>
+      <p>Você está no sofá. O computador ficou do outro lado da sala. Tem algo para pedir ao Claude. Não precisa
+        voltar até o teclado. É bem diferente do chatbot que você já abriu e conversou: aqui o trabalho é feito.</p>
+    </div>
+    <ul class="say rise">
+      <li><q>Hey Cody, inicia o servidor.</q><span>O Claude acha o projeto, lê a porta e inicia. O Cody avisa quando estiver no ar.</span></li>
+      <li><q>Corrige o texto da tela de login.</q><span>O Claude edita o arquivo do seu projeto.</span></li>
+      <li><q>Tira um print.</q><span>Tira dez, vinte prints por dia? Peça ao Cody. A tela vai para a área de transferência e para o celular, sem passar pelo Claude.</span></li>
+      <li><q>Confere meus pagamentos pendentes.</q><span>O Claude consulta com as ferramentas MCP que você conectou.</span></li>
+      <li><q>Quanto de uso ainda tenho?</q><span>Sua janela de cinco horas e sua semana, ditas em voz alta.</span></li>
+      <li><q>Me lembra da pizza em doze minutos.</q><span>Um timer que toca onde o Cody estiver aberto.</span></li>
+    </ul>
+    <p class="caption">Quando o Claude pede permissão, o Cody pergunta. Você responde sim ou não.</p>
+  </section>
+
+  <section class="wrap" id="work">
+    <div class="head rise">
+      <span class="eyebrow">Feito para o trabalho real</span>
+      <h2>Tem dia em que <span>uma janela de chat não resolve.</span></h2>
+    </div>
+    <div class="bill rise">
+      <div><h3>Rodando vários projetos ao mesmo tempo?</h3><p>O Cody acompanha todas as sessões do Claude Code. Você para de conferir terminal por terminal.</p></div>
+      <div><h3>Trabalhando remoto?</h3><p>Seu celular vira o controle remoto do Claude Code. A mesa não precisa estar ao alcance da mão.</p></div>
+      <div><h3>Trabalhando sozinho e remoto?</h3><p>Nunca mais. O Cody percebe quando uma sessão termina ou precisa de você, e avisa.</p></div>
+      <div><h3>Passando tarefas entre agentes?</h3><p>Peça para uma sessão mandar outra rodar os testes. Sem copiar instrução entre janelas.</p></div>
+      <div><h3>Precisa mostrar sua tela ao Claude?</h3><p>Peça um print. O Cody tira na hora.</p></div>
+      <div><h3>Precisa de mais do que código?</h3><p>Use os servidores MCP e as ferramentas já conectados ao Claude Code. Seu trabalho não termina no editor.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="phone">
+    <div class="phone">
+      <div class="rise">
+        <span class="eyebrow">03 / Em qualquer lugar</span>
+        <h2>Seu celular <span>é o controle remoto.</span></h2>
+        <p>Escaneie um código QR e fale com o Claude Code de onde estiver. Mande uma foto, dê uma instrução, peça um
+          print do computador. Tudo passa pela sua rede privada, então só os seus aparelhos entram.</p>
+        <p>O Claude Code continua rodando na sua máquina. O celular é só mais um jeito de chegar até ele.</p>
+      </div>
+      <div class="rise">
+        <img src="media/little-window.jpg" width="640" height="400" loading="lazy" alt="O Cody numa janela pequena, flutuando sobre um editor de código">
+      </div>
+    </div>
+  </section>
+
+  <section class="tagline wrap" aria-label="Por que o Cody">
+    <p id="tagline">Você já tem um agente de código. Não precisa voltar correndo para a mesa toda vez que ele termina.</p>
+  </section>
+
+  <section class="wrap" id="private">
+    <div class="head rise">
+      <span class="eyebrow">04 / Seu ambiente</span>
+      <h2>Sua máquina. Seu plano do Claude. <span>Nenhuma assinatura do Cody.</span></h2>
+      <p>O Cody roda no seu computador e trabalha com o Claude Code que você já usa. Não traz assistente hospedado,
+        não precisa de conta nova, nem de assinatura.</p>
+    </div>
+    <div class="bill rise">
+      <div><h3>Sem conta nova para pagar</h3><p>O Cody usa o plano do Claude que você já tem. Sem conta Cody, sem plano Cody.</p></div>
+      <div><h3>Poucos tokens</h3><p>Acompanhar custa zero: o Cody lê os eventos que o Claude Code já grava. Um print ou uma consulta de uso é resolvido na hora e nem chega ao Claude.</p></div>
+      <div><h3>Sem chave de API</h3><p>Nada para colar antes de começar. O Cody fala com os próprios sons ou com a voz do seu aparelho.</p></div>
+      <div><h3>Sua própria voz, se quiser</h3><p>Quer uma voz de estúdio? Traga sua chave do ElevenLabs. Ela fica salva no seu computador e é usada dali.</p></div>
+      <div><h3>Sem nuvem do Cody</h3><p>O Cody não coleta nada. O que você fala vai para o seu próprio Claude Code, como se tivesse digitado. No Chrome, o reconhecimento de voz do navegador manda seu áudio para o Google. O ElevenLabs recebe o texto que fala, se você trouxer uma chave.</p></div>
+      <div><h3>Sem amarras</h3><p>Licença MIT. O código é seu: rode o Cody pelo código fonte e peça ao Cody para mudar o próprio código.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <div class="head rise">
+      <span class="eyebrow">05 / Instalação</span>
+      <h2>Três passos. <span>Depois é só chamar.</span></h2>
+      <p>Você precisa do <a href="https://code.claude.com">Claude Code</a> instalado e com login feito.</p>
+    </div>
+    <ol class="steps rise">
+      <li><b>Instale o Cody</b>No Windows, abra o CodySetup.exe. No macOS e no Linux, <a href="https://github.com/baconshow/cody#quick-start-from-source-any-system">rode pelo código fonte</a>.</li>
+      <li><b>Abra o Cody</b>Na primeira vez ele abre a sessão de voz e te guia no microfone.</li>
+      <li><b>Diga "Hey Cody"</b>Pronto. Os dois extras abaixo são opcionais.</li>
+    </ol>
+    <div class="extra rise">
+      <div><small>Opcional</small><b>Uma voz de estúdio</b>Crie uma conta no <a href="https://elevenlabs.io">ElevenLabs</a>, copie sua chave e cole em Settings, na parte Voice. Aperte Test para ouvir.</div>
+      <div><small>Opcional</small><b>O Cody no celular</b>Crie uma conta gratuita no <a href="https://tailscale.com">Tailscale</a>. Um botão em Settings prepara sua rede privada e mostra os códigos QR.</div>
+    </div>
+  </section>
+
+  <section class="wrap free" id="free">
+    <span class="eyebrow rise">06 / Software livre</span>
+    <h2 class="rise">Gratuito para usar. <span>Livre para mudar.</span></h2>
+    <p class="rise">O Cody é gratuito para baixar e usar. A licença MIT deixa você ler, mudar e redistribuir o código.
+      Sem período de teste, sem planos, sem recurso bloqueado.</p>
+    <div class="choose rise">
+      <div><strong>Grátis</strong><p>O aplicativo inteiro. Sem teste, sem limite, nada escondido.</p>
+        <a class="button" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Baixar ↓</a></div>
+      <div><strong>R$ 9,90</strong><p>Feito à noite, por uma pessoa, depois do trabalho. Este é o botão de agradecer.</p>
+        <span class="button ghost" id="thanks-open" aria-disabled="true">Em breve</span></div>
+    </div>
+  </section>
+
+  <section class="wrap" id="questions">
+    <div class="head rise"><span class="eyebrow">07 / Dúvidas</span><h2>Pronto para chamar o Cody de seu?</h2></div>
+    <div class="sheet rise"><div class="faq">
+      <details><summary><small>O que é</small>O Cody é um chatbot?</summary><p>Não. O Cody não é uma IA própria. É um rosto e uma voz para a sessão do Claude Code que já está no seu computador: o seu Claude Code, na sua assinatura do Claude.</p></details>
+      <details><summary><small>Uso</small>O Cody gasta meus tokens do Claude?</summary><p>Acompanhar as sessões não gasta tokens. O que você fala para o Cody vai para a sua sessão do Claude Code e conta como se tivesse digitado. Prints e consultas de uso nem chegam ao Claude.</p></details>
+      <details><summary><small>O que preciso</small>Preciso de um plano do Claude?</summary><p>Você precisa do Claude Code instalado e com login feito. O Cody opera a sessão do Claude Code que você já usa e não soma custo.</p></details>
+      <details><summary><small>Outros agentes</small>Funciona com ChatGPT ou Codex?</summary><p>Ainda não. O Cody foi feito para o Claude Code.</p></details>
+      <details><summary><small>Sistemas</small>Funciona no macOS e no Linux?</summary><p>Sim, pelo código fonte. Hoje só o Windows tem instalador, e alguns extras só existem no Windows.</p></details>
+      <details><summary><small>Privacidade</small>O que sai do meu computador?</summary><p>Nada vai para o autor do Cody: sem analytics, sem telemetria. O que você fala vai para o seu próprio Claude Code, como se tivesse digitado. No Chrome, o reconhecimento de voz do navegador manda seu áudio para o Google. Uma voz na nuvem, se você escolher uma, recebe o texto que fala.</p></details>
+      <details><summary><small>Permissões</small>Ele roda comando sem perguntar?</summary><p>Quem decide são as permissões do próprio Claude Code, como quando você digita. Quando o Claude pede, o Cody mostra o comando e pergunta em voz alta. Você responde sim ou não.</p></details>
+      <details><summary><small>O aviso</small>Por que a sessão de voz mostra um aviso ao iniciar?</summary><p>A voz usa um recurso do Claude Code que ainda é prévia de pesquisa, então o Claude Code pede sua confirmação toda vez.</p></details>
+      <details><summary><small>Quem faz</small>O Cody é da Anthropic?</summary><p>Não. O Cody é um projeto independente de fã, sem vínculo nem endosso da Anthropic.</p></details>
+    </div></div>
+  </section>
+
+  <section class="end wrap rise">
+    <h2>O Claude Code agora tem ouvidos. <span>Dê um rosto a ele.</span></h2>
+    <div class="get">
+      <a class="button big" href="https://github.com/baconshow/cody/releases/latest/download/CodySetup.exe">Windows ↓<small>Instalador</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">macOS<small>Pelo código fonte</small></a>
+      <a class="button big alt" href="https://github.com/baconshow/cody#quick-start-from-source-any-system">Linux<small>Pelo código fonte</small></a>
+    </div>
+    <button class="button alt" type="button" data-talk>Conversar com o Cody</button>
+  </section>
+</main>
+
+<button class="buddy" id="buddy" type="button" aria-haspopup="dialog" aria-label="Conversar com o Cody" title="Conversar com o Cody"></button>
+<dialog class="thanks" id="thanks" aria-labelledby="thanks-title">
+  <button class="close" type="button" id="thanks-close" aria-label="Fechar">×</button>
+  <h3 id="thanks-title">Agradecer</h3>
+  <p>O Cody continua gratuito de qualquer jeito.</p>
+  <div class="way" id="thanks-card-way" hidden>
+    <small>Cartão, Apple Pay, Google Pay</small>
+    <a class="button" id="thanks-card" rel="noopener" target="_blank">Agradecer, US$ 4,99 ↗</a>
+  </div>
+  <div class="way" id="thanks-pix-way" hidden>
+    <small>Pix</small>
+    <div class="chips" id="thanks-chips" role="group" aria-label="Valor"></div>
+    <img id="thanks-qr" alt="Código QR do Pix" width="208" height="208">
+    <button class="button small" type="button" id="thanks-copy">Copiar código Pix</button>
+    <span class="hint" id="thanks-hint" role="status"></span>
+  </div>
+</dialog>
+<section class="stage" id="stage" role="dialog" aria-modal="true" aria-label="Conversar com o Cody" hidden>
+  <button class="close" id="stage-close" type="button">Fechar ×</button>
+  <button class="big" id="stage-cody" type="button" aria-label="Toque no Cody e fale"></button>
+  <p class="heard" id="stage-heard"></p>
+  <p class="said" id="stage-said" aria-live="polite"></p>
+  <span class="status"><i></i><span id="stage-status">Toque no Cody e fale</span></span>
+  <form id="stage-form" hidden>
+    <input id="stage-text" type="text" maxlength="300" autocomplete="off" placeholder="Este navegador não consegue ouvir. Digite aqui." aria-label="Sua pergunta">
+  </form>
+  <p class="note">Uma demonstração. O que você fala vai para o pequeno servidor deste site e para o Claude gerar a
+    resposta, e não é guardado. O Cody que você instala nunca fala com este servidor.</p>
+</section>
+
+<footer class="wrap">
+  <div class="row">
+    <a href="https://github.com/baconshow/cody">Código no GitHub</a>
+    <a href="https://github.com/baconshow/cody/blob/main/docs/MANUAL.md">Manual</a>
+    <a href="https://github.com/baconshow/cody/blob/main/PRIVACY.md">Privacidade</a>
+    <a href="https://github.com/baconshow/cody/blob/main/SECURITY.md">Segurança</a>
+    <a href="https://github.com/baconshow/cody/blob/main/LICENSE">Licença MIT</a>
+    <a href="https://github.com/baconshow/cody/blob/main/docs/CODE-SIGNING.md">Política de assinatura de código</a>
+  </div>
+  <p>Projeto independente de fã. Sem vínculo, endosso ou patrocínio da Anthropic. Claude e Claude Code são marcas da
+    Anthropic, PBC. Sem relação com o Cody da Sourcegraph. Manual e demais documentos estão em inglês.</p>
+</footer>
+
+<script>
+  window.CODY_TEXT = { speech: 'pt-BR', tap: 'Toque no Cody e fale', type: 'Digite para o Cody', listening: 'Ouvindo',
+    talking: 'O Cody está falando', thinking: 'Pensando', blocked: 'O microfone está bloqueado. Digite para o Cody.',
+    asleep: 'O Cody está dormindo agora. Tente de novo daqui a pouco.',
+    unreachable: 'Não deu para chegar ao Cody. Confira sua conexão e tente de novo.',
+    hello: 'Oi, eu sou o Cody. Pergunte o que eu faço com o seu Claude Code.', thanks: 'Agradecer' };
+</script>
+<script src="site.js"></script>
+<script type="module" src="cody3d.js"></script>
+</body>
+</html>
