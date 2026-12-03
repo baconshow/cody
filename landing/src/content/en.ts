@@ -163,7 +163,7 @@ const en: Content = {
     unreachable: 'Cody could not be reached. Check your connection and try again.',
     hello: 'Hi, I am Cody. Ask me what I can do with your Claude Code.', thanks: 'Say thanks',
   },
-  dialog: { close: 'Close', title: 'Say thanks', body: 'Cody stays free either way.', card: 'Card, Apple Pay, Google Pay', cardCta: 'Say thanks, $4.99 ↗', pix: 'Pix', amount: 'Valor', qrAlt: 'Código QR do Pix', copy: 'Copiar código Pix', wallCard: 'Want your name on the wall? The payment page asks for it.', wallPix: 'Quer seu nome no mural? Escreva o nome na mensagem do Pix.' },
+  dialog: { close: 'Close', title: 'Say thanks', body: 'Cody stays free either way.', card: 'Card, Apple Pay, Google Pay', cardCta: 'Say thanks, $4.99 ↗', pix: 'Pix', amount: 'Valor', qrAlt: 'Código QR do Pix', copy: 'Copiar código Pix', wallCard: 'Want your name on the wall? The payment page asks for it.' },
   stage: { label: 'Talk to Cody', close: 'Close ×', tap: 'Tap Cody and talk', placeholder: 'This browser cannot hear you. Type here.', question: 'Your question',
     note: "A preview. Your words go to this site's small server and to Claude for an answer, and are not stored. The Cody you install never talks to this server." },
 };

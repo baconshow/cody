@@ -28,7 +28,6 @@ export function Legacy({ c }: { c: Content }) {
           <img id="thanks-qr" alt={d.qrAlt} width={208} height={208} />
           <button className="button small" type="button" id="thanks-copy">{d.copy}</button>
           <span className="hint" id="thanks-hint" role="status" />
-          <p className="wall-hint">{d.wallPix}</p>
         </div>
       </dialog>
       <section className="stage" id="stage" role="dialog" aria-modal="true" aria-label={s.label} hidden>
