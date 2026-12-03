@@ -426,3 +426,5 @@ dialog.thanks { margin: auto; border-radius: var(--r-lg); }
 .thanks .button, .thanks .close { border-radius: var(--r-sm); }
 
 .thanks .chips button { border-radius: var(--r-sm); }
+/* como o nome chega ao mural: a pessoa escreve no próprio pagamento */
+.thanks .wall-hint { max-width: 320px; font-size: 14px; line-height: 20px; color: var(--ink-2); text-align: center; text-wrap: balance; }

@@ -20,6 +20,7 @@ export function Legacy({ c }: { c: Content }) {
         <div className="way" id="thanks-card-way" hidden>
           <small>{d.card}</small>
           <a className="button" id="thanks-card" rel="noopener" target="_blank">{d.cardCta}</a>
+          <p className="wall-hint">{d.wallCard}</p>
         </div>
         <div className="way" id="thanks-pix-way" lang="pt-BR" hidden>
           <small>{d.pix}</small>
@@ -27,6 +28,7 @@ export function Legacy({ c }: { c: Content }) {
           <img id="thanks-qr" alt={d.qrAlt} width={208} height={208} />
           <button className="button small" type="button" id="thanks-copy">{d.copy}</button>
           <span className="hint" id="thanks-hint" role="status" />
+          <p className="wall-hint">{d.wallPix}</p>
         </div>
       </dialog>
       <section className="stage" id="stage" role="dialog" aria-modal="true" aria-label={s.label} hidden>
