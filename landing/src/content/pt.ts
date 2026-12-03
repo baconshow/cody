@@ -159,7 +159,7 @@ const pt: Content = {
     unreachable: 'Não deu para chegar ao Cody. Confira sua conexão e tente de novo.',
     hello: 'Oi, eu sou o Cody. Pergunte o que eu faço com o seu Claude Code.', thanks: 'Agradecer',
   },
-  dialog: { close: 'Fechar', title: 'Agradecer', body: 'O Cody continua gratuito de qualquer jeito.', card: 'Cartão, Apple Pay, Google Pay', cardCta: 'Agradecer, US$ 4,99 ↗', pix: 'Pix', amount: 'Valor', qrAlt: 'Código QR do Pix', copy: 'Copiar código Pix', wallCard: 'Quer seu nome no mural? A página do pagamento pergunta.', wallPix: 'Quer seu nome no mural? Escreva o nome na mensagem do Pix.' },
+  dialog: { close: 'Fechar', title: 'Agradecer', body: 'O Cody continua gratuito de qualquer jeito.', card: 'Cartão, Apple Pay, Google Pay', cardCta: 'Agradecer, US$ 4,99 ↗', pix: 'Pix', amount: 'Valor', qrAlt: 'Código QR do Pix', copy: 'Copiar código Pix', wallCard: 'Quer seu nome no mural? A página do pagamento pergunta.' },
   stage: { label: 'Conversar com o Cody', close: 'Fechar ×', tap: 'Toque no Cody e fale', placeholder: 'Este navegador não consegue ouvir. Digite aqui.', question: 'Sua pergunta',
     note: 'Uma demonstração. O que você fala vai para o pequeno servidor deste site e para o Claude gerar a resposta, e não é guardado. O Cody que você instala nunca fala com este servidor.' },
 };

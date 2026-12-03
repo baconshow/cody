@@ -28,6 +28,6 @@ export type Content = {
   supporters: { title: string; body: string; empty: string; cta: string };
   footer: { links: Link[]; legal: string };
   legacy: Record<string, string>;
-  dialog: { close: string; title: string; body: string; card: string; cardCta: string; pix: string; amount: string; qrAlt: string; copy: string; wallCard: string; wallPix: string };
+  dialog: { close: string; title: string; body: string; card: string; cardCta: string; pix: string; amount: string; qrAlt: string; copy: string; wallCard: string };
   stage: { label: string; close: string; tap: string; placeholder: string; question: string; note: string };
 };
