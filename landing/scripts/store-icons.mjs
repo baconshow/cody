@@ -11,6 +11,9 @@ export const STORE = {
   googlecalendar: 909319292, shopify: 371294472, todoist: 572688855, discord: 985746746, miro: 1180074773, trello: 461504587,
   zoom: 546505307, clickup: 1535098836, confluence: 1006971684, googlesheets: 842849113, googledocs: 842842640,
   youtube: 544007664, whatsapp: 310633997, telegram: 686449807, intercom: 739927601, datadog: 1391380318, slack: 618783545,
+  canva: 897446215, monday: 1290128888, salesforce: 404249815, zendesk: 1174276185, box: 290853822, outlook: 951937596,
+  teams: 1113153706, onedrive: 477537958, googlemeet: 1096918571, spotify: 324684580, paypal: 283646709,
+  calendly: 1451094657, wordpress: 335703880, mailchimp: 366794783, googlemaps: 585027354,
 };
 const SIZE = 168;                                        // o ladrilho tem até 76 px: o dobro, para tela de alta densidade
 
