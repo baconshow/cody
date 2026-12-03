@@ -212,6 +212,42 @@ test('the wake word in Portuguese: "Cody" (or "códi") or "Claude"', () => {
   }
 });
 
+test('recognition writes "Cody" as "code": alone it wakes; at the start of a sentence, only in Portuguese', () => {
+  assert.deepEqual(findCommand('code'), { woke: true, command: '' });
+  assert.deepEqual(findCommand('Code, code, code.'), { woke: true, command: '' });
+  assert.equal(findCommand('code review is ready').woke, false, 'an everyday English sentence');
+  assert.equal(findCommand('the code is cold').woke, false);
+  setLanguage('pt-BR', { save: false });
+  try {
+    assert.deepEqual(findCommand('code'), { woke: true, command: '' });
+    assert.deepEqual(findCommand('Code abre a página'), { woke: true, command: 'abre a página' });
+    assert.deepEqual(findCommand('cold, roda os testes'), { woke: true, command: 'roda os testes' });
+    assert.equal(findCommand('abre o code review').woke, false, 'only at the start');
+    assert.equal(findCommand('código pronto').woke, false);
+  } finally {
+    setLanguage('en', { save: false });
+  }
+});
+
+test('a breath in the middle of a sentence does not split it into two commands', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const sessions = [];
+  class Recognizer { constructor() { sessions.push(this); } start() {} stop() { this.onend?.(); } abort() {} }
+  const commands = [];
+  const wake = createWakeWord({ Recognizer, onWake: () => {}, onPartial: () => {}, onCommand: (c) => commands.push(c), onGiveUp: () => {} });
+  wake.start();
+  const piece = (texts, final) => sessions.at(-1).onresult({ results: texts.map((x, i) => Object.assign([{ transcript: x }], { isFinal: i < texts.length - 1 || final })) });
+  piece(['cody open the'], true);                          // recognition calls this final at the breath
+  t.mock.timers.tick(WAKE.settle - 200);
+  piece(['cody open the', 'claude'], false);               // and the sentence goes on
+  t.mock.timers.tick(WAKE.settle + 200);
+  assert.deepEqual(commands, [], 'still talking: nothing sent');
+  piece(['cody open the', 'claude desktop'], true);
+  t.mock.timers.tick(WAKE.settle + 1);
+  assert.deepEqual(commands, ['open the claude desktop']);
+  wake.stop();
+});
+
 test('said only "Cody": it wakes, and the next sentence (even after recognition restarts) is the command', (t) => {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const sessions = [];
@@ -229,6 +265,8 @@ test('said only "Cody": it wakes, and the next sentence (even after recognition 
   sessions.at(-1).onend();                                // the silence ended the session; it starts again
   t.mock.timers.tick(400);
   say(['what', 'what is the weather like']);
+  assert.deepEqual(st.commands, [], 'a final piece is not sent at once: the sentence may go on');
+  t.mock.timers.tick(WAKE.settle + 1);
   assert.deepEqual(st.commands, ['what is the weather like']);
   say(['cody']);
   t.mock.timers.tick(9000);
@@ -419,8 +457,12 @@ function listener(t) {
     Recognizer, onWake: () => st.woke++, onPartial: (x) => st.partial.push(x), onCommand: (c) => st.commands.push(c),
     onGiveUp: () => st.gaveUp++, onHeard: () => st.heard++, onTrouble: (e) => st.trouble.push(e), onDenied: () => st.denied++,
   });
-  const say = (texts, final = true) => sessions.at(-1).onresult({ results: texts.map((x, i) => Object.assign(
-    [].concat(x).map((transcript) => ({ transcript })), { isFinal: final && i === texts.length - 1 })) });
+  // a final sentence is sent once nothing more is heard for WAKE.settle: the helper lets that time pass
+  const say = (texts, final = true) => {
+    sessions.at(-1).onresult({ results: texts.map((x, i) => Object.assign(
+      [].concat(x).map((transcript) => ({ transcript })), { isFinal: final && i === texts.length - 1 })) });
+    if (final) t.mock.timers.tick(WAKE.settle + 1);
+  };
   return { wake, st, sessions, say };
 }
 
@@ -501,7 +543,10 @@ async function asked(t, { announce = false } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
   const s = scenario();
   const { st, voice } = s;
-  s.say = (words, final = true) => st.recognition.onresult({ results: [Object.assign([{ transcript: words }], { isFinal: final })] });
+  s.say = (words, final = true) => {
+    st.recognition.onresult({ results: [Object.assign([{ transcript: words }], { isFinal: final })] });
+    if (final) t.mock.timers.tick(WAKE.settle + 1);        // the sentence is sent once nothing more is heard
+  };
   voice.listen(true);
   voice.start();
   await flush();
@@ -556,6 +601,7 @@ test('the microphone does not open after an announcement, nor when the viewer tu
   off.voice.start();
   await flush();
   off.st.recognition.onresult({ results: [Object.assign([{ transcript: 'cody hello' }], { isFinal: true })] });
+  t.mock.timers.tick(WAKE.settle + 1);
   await flush();
   off.st.replies = [{ seq: 1, request_id: '1', text: 'Hi.' }];
   t.mock.timers.tick(VOICE.fast + 1);
