@@ -5,7 +5,7 @@
 // Run with: node --test "tests/js/*.test.mjs"
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createVoice, VOICE, joinTranscript } from '../../web/js/voice.js';
+import { createVoice, VOICE, joinTranscript, isTalkKey } from '../../web/js/voice.js';
 import { findCommand, createWakeWord, WAKE } from '../../web/js/wake-word.js';
 import { createCycle } from '../../web/js/cycle.js';
 import { setLanguage, locale } from '../../web/js/i18n.js';
@@ -15,7 +15,7 @@ setLanguage('en', { save: false });
 
 const flush = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
 
-function scenario({ failWithStatus = null, speaker = null } = {}) {
+function scenario({ failWithStatus = null, speaker = null, keys = false } = {}) {
   const st = { states: [], captions: [], sent: [], spoken: [], replies: [], recognition: null, pictures: [] };
   class Recognizer {
     constructor() { st.recognition = this; }
@@ -27,6 +27,11 @@ function scenario({ failWithStatus = null, speaker = null } = {}) {
     SpeechRecognition: Recognizer, SpeechSynthesisUtterance: Utterance, navigator: {},
     speechSynthesis: { getVoices: () => [{ lang: 'en-US' }], cancel() {}, speak: (u) => { st.spoken.push(u); } },
   };
+  if (keys) {                                              // a window that can be sent key events
+    const bus = new EventTarget();
+    win.addEventListener = bus.addEventListener.bind(bus);
+    win.dispatchEvent = bus.dispatchEvent.bind(bus);
+  }
   const api = {
     voice: async (text) => {
       if (failWithStatus) throw Object.assign(new Error('closed'), { status: failWithStatus });
@@ -52,7 +57,7 @@ function scenario({ failWithStatus = null, speaker = null } = {}) {
   });
   st.images = [];
   st.awake = [];
-  return { st, voice, target };
+  return { st, voice, target, win };
 }
 
 test('holding listens, releasing sends, the reply is spoken and the face comes back', async (t) => {
@@ -210,6 +215,29 @@ test('the wake word in Portuguese: "Cody" (or "códi") or "Claude"', () => {
   } finally {
     setLanguage('en', { save: false });
   }
+});
+
+test('the space bar is the key to hold and talk, except while typing or with a modifier', () => {
+  const body = { tagName: 'BODY' };
+  assert.equal(isTalkKey({ code: 'Space', target: body }), true);
+  assert.equal(isTalkKey({ code: 'Space', target: body, repeat: true }), false, 'the auto-repeat of a held key');
+  assert.equal(isTalkKey({ code: 'Space', target: { tagName: 'INPUT' } }), false, 'typing in a field');
+  assert.equal(isTalkKey({ code: 'Space', target: { tagName: 'BUTTON' } }), false, 'a button in focus: space presses it');
+  assert.equal(isTalkKey({ code: 'Space', target: body, ctrlKey: true }), false);
+  assert.equal(isTalkKey({ code: 'KeyA', target: body }), false, 'no other key is looked at');
+  assert.equal(isTalkKey(null), false);
+});
+
+test('holding the space bar opens the microphone like holding the face, and letting go sends', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'Date'] });
+  const { st, win } = scenario({ keys: true });
+  win.dispatchEvent(Object.assign(new Event('keydown'), { code: 'Space' }));
+  t.mock.timers.tick(VOICE.hold + 1);
+  assert.ok(st.recognition?.on, 'the microphone opened');
+  st.recognition.onresult({ results: [[{ transcript: 'run the tests' }]] });
+  win.dispatchEvent(Object.assign(new Event('keyup'), { code: 'Space' }));
+  await flush();
+  assert.deepEqual(st.sent, ['run the tests']);
 });
 
 test('recognition writes "Cody" as "code": alone it wakes; at the start of a sentence, only in Portuguese', () => {
