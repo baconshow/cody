@@ -11,7 +11,14 @@ export default function Footer({ c }: { c: Content }) {
         {SUPPORTERS.length > 0
           ? <ul className="wall mt-6">{SUPPORTERS.map((name) => <li key={name}>{name}</li>)}</ul>
           : <p className="!mt-4 text-[16px] leading-6 text-ink-3">{c.supporters.empty}</p>}
-        <a href="#free" className="btn btn-ghost mt-6 text-[14px]">{c.supporters.cta}</a>
+        {/* abre a mesma caixa do cartão "Agradecer"; se ela ainda não tem forma de pagar, o link leva até o cartão */}
+        <a href="#free" className="btn btn-ghost mt-6 text-[14px]" onClick={(e) => {
+          // o site.js troca o "em breve" (#thanks-open) pelo botão de verdade quando há forma de pagar
+          const box = document.getElementById('thanks') as HTMLDialogElement | null;
+          if (!box?.showModal || document.getElementById('thanks-open')) return;
+          e.preventDefault();
+          box.showModal();
+        }}>{c.supporters.cta}</a>
       </section>
       <div className="wrap flex flex-col gap-6 text-[14px] leading-5 text-ink-2">
         <div className="flex flex-wrap gap-x-7 gap-y-3">

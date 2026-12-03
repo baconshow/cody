@@ -4,7 +4,6 @@
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform, useMotionValueEvent } from 'motion/react';
 import type { TargetAndTransition, Transition } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import * as si from 'simple-icons';
 import type { Content } from '../content/types';
 import { LINKS } from '../content/en';
 import CodyStage, { stage, type Pose } from './CodyStage';
@@ -208,33 +207,22 @@ export function Bars({ items, numbered = true, dense = false }: { items: { q: st
   );
 }
 
-type App = { title: string; store?: string; mark?: { path: string; hex: string } };
-const store = (title: string, file: string): App => ({ title, store: file });
-const mark = (icon: { path: string; hex: string; title: string }): App => ({ title: icon.title, mark: icon });
-// na ordem em que caem: os da loja primeiro ficam embaixo da pilha, misturados com as marcas
-const APPS: App[] = [
-  store('GitHub', 'github'), store('Notion', 'notion'), mark(si.siVercel), store('Gmail', 'gmail'), store('Google Drive', 'googledrive'),
-  store('Linear', 'linear'), mark(si.siSupabase), store('Figma', 'figma'), store('Stripe', 'stripe'), store('Slack', 'slack'),
-  mark(si.siSentry), store('Jira', 'jira'), store('Asana', 'asana'), mark(si.siPostgresql), store('HubSpot', 'hubspot'),
-  store('Airtable', 'airtable'), mark(si.siZapier), store('Dropbox', 'dropbox'), store('Google Calendar', 'googlecalendar'),
-  mark(si.siCloudflare), store('Shopify', 'shopify'), store('Todoist', 'todoist'), mark(si.siDocker), store('Discord', 'discord'),
-  store('Miro', 'miro'), mark(si.siGitlab), store('Trello', 'trello'), store('Zoom', 'zoom'), mark(si.siMongodb),
-  store('ClickUp', 'clickup'), store('Confluence', 'confluence'), mark(si.siPosthog), store('Google Sheets', 'googlesheets'),
-  store('Google Docs', 'googledocs'), mark(si.siNetlify), store('YouTube', 'youtube'), store('WhatsApp', 'whatsapp'),
-  mark(si.siRedis), store('Telegram', 'telegram'), store('Intercom', 'intercom'), mark(si.siMysql), store('Datadog', 'datadog'),
-  mark(si.siFirebase), mark(si.siBitbucket),
+// Todos os ladrilhos são o ícone oficial do app na App Store (scripts/store-icons.mjs baixa para public/store).
+// Na ordem em que caem: os primeiros ficam embaixo da pilha.
+const APPS: [title: string, file: string][] = [
+  ['GitHub', 'github'], ['Notion', 'notion'], ['Canva', 'canva'], ['Gmail', 'gmail'], ['Google Drive', 'googledrive'], ['Linear', 'linear'],
+  ['Spotify', 'spotify'], ['Figma', 'figma'], ['Stripe', 'stripe'], ['Slack', 'slack'], ['Salesforce', 'salesforce'], ['Jira', 'jira'],
+  ['Asana', 'asana'], ['Microsoft Outlook', 'outlook'], ['HubSpot', 'hubspot'], ['Airtable', 'airtable'], ['monday.com', 'monday'],
+  ['Dropbox', 'dropbox'], ['Google Calendar', 'googlecalendar'], ['PayPal', 'paypal'], ['Shopify', 'shopify'], ['Todoist', 'todoist'],
+  ['Microsoft Teams', 'teams'], ['Discord', 'discord'], ['Miro', 'miro'], ['Zendesk', 'zendesk'], ['Trello', 'trello'], ['Zoom', 'zoom'],
+  ['Google Maps', 'googlemaps'], ['ClickUp', 'clickup'], ['Confluence', 'confluence'], ['Calendly', 'calendly'],
+  ['Google Sheets', 'googlesheets'], ['Google Docs', 'googledocs'], ['WordPress', 'wordpress'], ['YouTube', 'youtube'],
+  ['WhatsApp', 'whatsapp'], ['Box', 'box'], ['Telegram', 'telegram'], ['Intercom', 'intercom'], ['Mailchimp', 'mailchimp'],
+  ['Datadog', 'datadog'], ['Microsoft OneDrive', 'onedrive'], ['Google Meet', 'googlemeet'],
 ];
 
-function AppTile({ app, size }: { app: App; size?: number }) {
-  const box = size ? { width: size, height: size } : undefined;
-  if (app.store) return <span className="app-tile" style={box} title={app.title}><img src={`store/${app.store}.jpg`} alt="" loading="lazy" draggable={false} /></span>;
-  const hex = app.mark!.hex.toUpperCase();
-  const dark = ['000000', '181717', 'FFFFFF'].includes(hex);
-  return (
-    <span className="app-tile app-mark" style={box} title={app.title}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={app.mark!.path} fill={dark ? '#1f1a14' : `#${hex}`} /></svg>
-    </span>
-  );
+function AppTile({ app }: { app: [title: string, file: string] }) {
+  return <span className="app-tile" title={app[0]}><img src={`store/${app[1]}.jpg`} alt="" loading="lazy" draggable={false} /></span>;
 }
 
 /* ---------- conectores: os apps caem no Cody e viram uma pilha aos pés dele (computador) ----------
@@ -433,7 +421,7 @@ export default function Story({ c }: { c: Content }) {
         <Fade delay={0.3}><Stack className="lead mt-5" text={c.connectors.lead} /></Fade>
         <Fade delay={0.4}><p className="ask-line"><Mic width={15} height={15} /><span>“{c.connectors.ask}”</span></p></Fade>
         {/* no celular não há queda: os apps aparecem em grade, dentro do cartão */}
-        <div className="app-grid" aria-hidden="true">{APPS.map((app) => <AppTile key={app.title} app={app} />)}</div>
+        <div className="app-grid" aria-hidden="true">{APPS.map((app) => <AppTile key={app[1]} app={app} />)}</div>
         <p className="connectors-note">{c.connectors.note}</p>
       </Chapter>
 
