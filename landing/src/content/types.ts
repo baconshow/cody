@@ -25,6 +25,7 @@ export type Content = {
   free: { eyebrow: string; title: string; lead: string; free: { price: string; body: string; cta: string }; thanks: { price: string; body: string; soon: string } };
   faq: { eyebrow: string; title: string; items: (QA & { tag: string })[] };
   end: { title: string; punch: string; talk: string };
+  supporters: { title: string; body: string; empty: string; cta: string };
   footer: { links: Link[]; legal: string };
   legacy: Record<string, string>;
   dialog: { close: string; title: string; body: string; card: string; cardCta: string; pix: string; amount: string; qrAlt: string; copy: string };
