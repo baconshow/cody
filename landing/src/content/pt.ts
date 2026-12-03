@@ -11,6 +11,7 @@ const pt: Content = {
       { href: '#say', label: 'Fale com ele' },
       { href: '#phone', label: 'No celular' },
       { href: '#questions', label: 'Dúvidas' },
+      { href: '#supporters', label: 'Apoiadores' },
     ],
     other: { href: './', label: 'EN', aria: 'Page in English', hreflang: 'en' },
     theme: 'Trocar entre claro e escuro',
@@ -140,6 +141,7 @@ const pt: Content = {
     ],
   },
   end: { title: 'O Claude Code agora tem ouvidos.', punch: 'Dê um rosto a ele.', talk: 'Conversar com o Cody' },
+  supporters: { title: 'Apoiadores', body: 'Quem agradece pode ter o nome neste mural.', empty: 'Ainda sem nomes. O seu pode ser o primeiro.', cta: 'Agradecer' },
   footer: {
     links: [
       { href: 'https://github.com/baconshow/cody', label: 'Código no GitHub' },

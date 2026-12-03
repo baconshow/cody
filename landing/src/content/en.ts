@@ -15,6 +15,7 @@ const en: Content = {
       { href: '#say', label: 'Say it' },
       { href: '#phone', label: 'Your phone' },
       { href: '#questions', label: 'Questions' },
+      { href: '#supporters', label: 'Supporters' },
     ],
     other: { href: 'pt.html', label: 'PT', aria: 'Página em português', hreflang: 'pt-BR' },
     theme: 'Switch between light and dark',
@@ -144,6 +145,7 @@ const en: Content = {
     ],
   },
   end: { title: 'Claude Code has ears now.', punch: 'Give it a face.', talk: 'Talk to Cody' },
+  supporters: { title: 'Supporters', body: 'Everyone who says thanks can have their name on this wall.', empty: 'No names yet. Yours can be the first.', cta: 'Say thanks' },
   footer: {
     links: [
       { href: 'https://github.com/baconshow/cody', label: 'Source on GitHub' },

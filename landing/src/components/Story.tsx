@@ -2,6 +2,7 @@
 // o texto sobe do outro lado, palavra por palavra. Quando um capítulo chega ao meio da tela ele "bate" no Cody
 // (o susto do poke) e, se o lado muda, o Cody pula para o outro lado e o texto ocupa o lado que ele deixou.
 import { AnimatePresence, motion, useInView, useReducedMotion, useScroll, useTransform, useMotionValueEvent } from 'motion/react';
+import type { TargetAndTransition, Transition } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import * as si from 'simple-icons';
 import type { Content } from '../content/types';
@@ -90,8 +91,8 @@ function Phone({ src, alt }: { src: string; alt: string }) {
 
 /* ---------- capítulo ---------- */
 
-function Chapter({ id, pose, children, className = '', kind = 'side', onActive }:
-  { id?: string; pose: Pose; children: ReactNode; className?: string; kind?: 'side' | 'center' | 'hero'; onActive?: (on: boolean) => void }) {
+function Chapter({ id, pose, children, className = '', kind = 'side', onActive, layer }:
+  { id?: string; pose: Pose; children: ReactNode; className?: string; kind?: 'side' | 'center' | 'hero'; onActive?: (on: boolean) => void; layer?: ReactNode }) {
   const ref = useRef<HTMLElement>(null);
   const active = useInView(ref, { margin: '-48% 0px -48% 0px' });
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
@@ -107,6 +108,7 @@ function Chapter({ id, pose, children, className = '', kind = 'side', onActive }
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <section ref={ref} id={id} data-cody={pose.side} className={`chapter chapter-${kind} ${className}`}>
+      {layer}
       <motion.div className="chapter-col" style={still || kind !== 'side' ? undefined : { y }}>{children}</motion.div>
     </section>
   );
@@ -206,36 +208,137 @@ export function Bars({ items, numbered = true, dense = false }: { items: { q: st
   );
 }
 
-const APPS = [si.siGithub, si.siNotion, si.siGmail, si.siGoogledrive, si.siLinear, si.siFigma, si.siStripe, si.siVercel, si.siSupabase,
-  si.siSentry, si.siJira, si.siAsana, si.siHubspot, si.siZapier, si.siCloudflare, si.siPostgresql, si.siAirtable, si.siDropbox,
-  si.siGooglecalendar, si.siShopify, si.siTodoist, si.siDiscord, si.siMiro, si.siGitlab, si.siDocker, si.siMongodb, si.siPosthog, si.siNetlify,
-  si.siTrello, si.siZoom, si.siClickup, si.siConfluence, si.siBitbucket, si.siRedis, si.siMysql, si.siFirebase, si.siGooglesheets, si.siGoogledocs,
-  si.siYoutube, si.siWhatsapp, si.siTelegram, si.siIntercom, si.siMixpanel, si.siDatadog];
+type App = { title: string; store?: string; mark?: { path: string; hex: string } };
+const store = (title: string, file: string): App => ({ title, store: file });
+const mark = (icon: { path: string; hex: string; title: string }): App => ({ title: icon.title, mark: icon });
+// na ordem em que caem: os da loja primeiro ficam embaixo da pilha, misturados com as marcas
+const APPS: App[] = [
+  store('GitHub', 'github'), store('Notion', 'notion'), mark(si.siVercel), store('Gmail', 'gmail'), store('Google Drive', 'googledrive'),
+  store('Linear', 'linear'), mark(si.siSupabase), store('Figma', 'figma'), store('Stripe', 'stripe'), store('Slack', 'slack'),
+  mark(si.siSentry), store('Jira', 'jira'), store('Asana', 'asana'), mark(si.siPostgresql), store('HubSpot', 'hubspot'),
+  store('Airtable', 'airtable'), mark(si.siZapier), store('Dropbox', 'dropbox'), store('Google Calendar', 'googlecalendar'),
+  mark(si.siCloudflare), store('Shopify', 'shopify'), store('Todoist', 'todoist'), mark(si.siDocker), store('Discord', 'discord'),
+  store('Miro', 'miro'), mark(si.siGitlab), store('Trello', 'trello'), store('Zoom', 'zoom'), mark(si.siMongodb),
+  store('ClickUp', 'clickup'), store('Confluence', 'confluence'), mark(si.siPosthog), store('Google Sheets', 'googlesheets'),
+  store('Google Docs', 'googledocs'), mark(si.siNetlify), store('YouTube', 'youtube'), store('WhatsApp', 'whatsapp'),
+  mark(si.siRedis), store('Telegram', 'telegram'), store('Intercom', 'intercom'), mark(si.siMysql), store('Datadog', 'datadog'),
+  mark(si.siFirebase), mark(si.siBitbucket),
+];
 
-function AppTile({ icon, size }: { icon: { path: string; hex: string; title: string }; size: number }) {
-  const dark = ['000000', '181717', 'FFFFFF'].includes(icon.hex.toUpperCase());
+function AppTile({ app, size }: { app: App; size?: number }) {
+  const box = size ? { width: size, height: size } : undefined;
+  if (app.store) return <span className="app-tile" style={box} title={app.title}><img src={`store/${app.store}.jpg`} alt="" loading="lazy" draggable={false} /></span>;
+  const hex = app.mark!.hex.toUpperCase();
+  const dark = ['000000', '181717', 'FFFFFF'].includes(hex);
   return (
-    <span className="app-tile" style={{ width: size, height: size }} title={icon.title}>
-      <svg viewBox="0 0 24 24" width={size * 0.5} height={size * 0.5} aria-hidden="true"><path d={icon.path} fill={dark ? '#1f1a14' : `#${icon.hex}`} /></svg>
+    <span className="app-tile app-mark" style={box} title={app.title}>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d={app.mark!.path} fill={dark ? '#1f1a14' : `#${hex}`} /></svg>
     </span>
   );
 }
 
-function AppField() {
-  // três camadas: atrás (pequena, desfocada), no foco (nítida, perto do Cody) e na frente (grande, desfocada, passa por cima dele)
-  const rows = [
-    { layer: 'back', size: 88, top: '50%', dur: 110, items: APPS.slice(0, 22), dir: 1 },
-    { layer: 'focus', size: 96, top: '82%', dur: 90, items: APPS.slice(22), dir: -1 },
-  ];
+/* ---------- conectores: os apps caem no Cody e viram uma pilha aos pés dele (computador) ----------
+   O Cody não sobe nem encolhe: fica do lado direito, como nos outros capítulos. As medidas dele vêm das mesmas contas do
+   styles.css (.cody-stage no computador): altura do palco lida do próprio palco, centro em --cx, topo em 50vh - 0,575 da altura.
+   Dentro do palco, a partir do centro: o alto do corpo fica em -0,22 da altura e os pés em +0,381 (pose "stars").
+   A pilha é desenhada antes da queda (fileiras de 12, 11, 10, 9 e 2), então nenhum ladrilho cai em cima de outro.
+   Depois que a pilha assenta, o Cody brinca com ela: de tempos em tempos um app de cima pula até a altura dos olhos dele
+   (ele acompanha com o olhar e leva um susto) e volta para o lugar; clicar no Cody faz a pilha inteira dar um pulo;
+   passar o ponteiro num app levanta esse app, e o Cody olha para ele (ele já segue o ponteiro). */
+const SETTLED = 250 + 44 * 75 + 1350, TOSS_EVERY = 2600, TOSS = 1150, HOP = 700;
+const BODY_TOP = 0.22, FEET = 0.381, ROWS = [12, 11, 10, 9, 2];
+type Slot = { x: number; y: number; r: number; x0: number; xm: number; ym: number; spin: number };
+type Pile = { tile: number; hit: number; cx: number; face: number; reach: number; slots: Slot[] };
+// um número entre 0 e 1 que é sempre o mesmo para o mesmo ladrilho (a pilha não muda a cada desenho)
+const chance = (i: number, salt: number) => { const v = Math.sin((i + 1) * 12.9898 + salt * 78.233) * 43758.5453; return v - Math.floor(v); };
+
+function pileFor(width: number, height: number, stageH: number): Pile {
+  const tile = Math.round(Math.min(58, Math.max(40, height * 0.052)));
+  const cx = Math.min(0.72 * width, width - stageH * 0.71 - 24);
+  const centre = height * 0.5 - stageH * 0.575 + stageH / 2;
+  const hit = centre - BODY_TOP * stageH - tile;                   // onde o ladrilho encosta no Cody
+  const step = tile * 1.08, floor = height - 20 - tile;
+  const slots: Slot[] = [];
+  ROWS.forEach((count, row) => {
+    for (let n = 0; n < count; n++) {
+      const i = slots.length;
+      const x = cx - (count * step) / 2 + n * step + (step - tile) / 2 + (chance(i, 1) - 0.5) * 6;
+      const y = floor - row * tile * 0.9;
+      const x0 = cx - tile / 2 + (chance(i, 2) - 0.5) * stageH * 0.5;   // cai em algum ponto das costas dele
+      const side = x + tile / 2 < cx ? -1 : 1;
+      slots.push({ x, y, r: (chance(i, 3) - 0.5) * 16, x0, xm: x0 + (x - x0) * 0.5 + side * tile * 0.8, ym: hit - height * (0.04 + chance(i, 4) * 0.07), spin: side * (120 + chance(i, 5) * 200) });
+    }
+  });
+  return { tile, hit, cx, face: centre - 0.04 * stageH, reach: stageH * 0.2, slots };
+}
+
+function AppPile({ on }: { on: boolean }) {
+  const still = useReducedMotion();
+  const [pile, setPile] = useState<Pile | null>(null);
+  useEffect(() => {
+    const measure = () => {
+      const stageEl = document.querySelector<HTMLElement>('.cody-stage');
+      setPile(stageEl && window.innerWidth >= 901 ? pileFor(window.innerWidth, window.innerHeight, stageEl.offsetHeight) : null);
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    return () => window.removeEventListener('resize', measure);
+  }, []);
+  // o Cody leva três sustos enquanto os primeiros apps batem nele
+  useEffect(() => {
+    if (!on || still || !pile) return;
+    const timers = [620, 1500, 2500].map((ms, n) => setTimeout(() => stage.poke(n % 2 ? 1 : -1), ms));
+    return () => timers.forEach(clearTimeout);
+  }, [on, still, pile]);
+  // a pilha assentou: daí em diante ele brinca com ela
+  const [settled, setSettled] = useState(false), [toss, setToss] = useState(-1), [hop, setHop] = useState(false);
+  useEffect(() => {
+    setSettled(false); setToss(-1); setHop(false);
+    if (!on || !pile) return;
+    const t = setTimeout(() => setSettled(true), still ? 0 : SETTLED);
+    return () => clearTimeout(t);
+  }, [on, still, pile]);
+  useEffect(() => {
+    if (!settled || still || !pile) return;
+    let turn = 0;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const loop = setInterval(() => {
+      const top = pile.slots.length - 1 - Math.floor(chance(turn++, 6) * 21);   // um app das fileiras de cima
+      const slot = pile.slots[top], side = slot.x + pile.tile / 2 < pile.cx ? -1 : 1;
+      setToss(top);
+      // os olhos dele vão para onde o app vai subir (o mesmo evento do ponteiro que ele já segue)
+      window.dispatchEvent(new PointerEvent('pointermove', { clientX: pile.cx + side * pile.reach, clientY: pile.face }));
+      timers.push(setTimeout(() => stage.poke(side), TOSS * 0.45), setTimeout(() => setToss(-1), TOSS));
+    }, TOSS_EVERY);
+    const jump = () => { setHop(true); timers.push(setTimeout(() => setHop(false), HOP)); };
+    const stageEl = document.querySelector('.cody-stage');
+    stageEl?.addEventListener('click', jump);
+    return () => { clearInterval(loop); timers.forEach(clearTimeout); stageEl?.removeEventListener('click', jump); };
+  }, [settled, still, pile]);
+  if (!pile) return null;
   return (
-    <div className="app-field" aria-hidden="true">
-      {rows.map((r) => (
-        <div key={r.layer} className={`app-row app-${r.layer} ${r.dir < 0 ? 'app-rev' : ''}`} style={{ top: r.top, ['--dur' as string]: `${r.dur}s` }}>
-          <div className="app-track">
-            {[...r.items, ...r.items].map((icon, i) => <AppTile key={i} icon={icon} size={r.size} />)}
-          </div>
-        </div>
-      ))}
+    <div className="app-pile" aria-hidden="true">
+      {pile.slots.map((slot, i) => {
+        const app = APPS[i % APPS.length];
+        const side = slot.x + pile.tile / 2 < pile.cx ? -1 : 1;
+        const hidden = { x: slot.x0, y: -pile.tile * 1.6, rotate: 0, opacity: 0 };
+        const rest = { x: slot.x, y: slot.y, rotate: slot.r, opacity: 1 };
+        const fall = { x: [slot.x0, slot.x0, slot.xm, slot.x], y: [-pile.tile * 1.6, pile.hit, slot.ym, slot.y], rotate: [slot.spin * 0.2, 0, slot.spin * 0.6, slot.r], opacity: [1, 1, 1, 1] };
+        const up = { x: [slot.x, pile.cx + side * pile.reach - pile.tile / 2, slot.x], y: [slot.y, pile.face - pile.tile / 2, slot.y], rotate: [slot.r, slot.r + side * 200, slot.r + side * 360], opacity: 1 };
+        const jump = { x: slot.x, y: [slot.y, slot.y - pile.tile * (0.35 + chance(i, 7) * 0.5), slot.y], rotate: [slot.r, slot.r + (chance(i, 8) - 0.5) * 30, slot.r], opacity: 1 };
+        const [to, how]: [TargetAndTransition, Transition] = !on ? [hidden, { duration: 0.25 }]
+          : still ? [rest, { duration: 0.25 }]
+          : !settled ? [fall, { duration: 1.35, delay: 0.25 + i * 0.075, times: [0, 0.36, 0.56, 1], ease: ['easeIn', 'easeOut', 'easeIn'] }]
+          : toss === i ? [up, { duration: TOSS / 1000, times: [0, 0.45, 1], ease: ['easeOut', 'easeIn'] }]
+          : hop ? [jump, { duration: HOP / 1000, delay: chance(i, 9) * 0.12, times: [0, 0.4, 1], ease: ['easeOut', 'easeIn'] }]
+          : [rest, { duration: 0.2 }];
+        return (
+          <motion.span key={i} className="app-drop" style={{ width: pile.tile, height: pile.tile, zIndex: toss === i ? 2 : undefined }}
+            initial={{ x: slot.x0, y: -pile.tile * 1.6, opacity: 0 }} animate={to} transition={how}>
+            <AppTile app={app} />
+          </motion.span>
+        );
+      })}
     </div>
   );
 }
@@ -249,50 +352,6 @@ function ScrollCue({ label, hide }: { label: string; hide: boolean }) {
   );
 }
 
-
-/* ---------- conectores: a régua vertical (computador) ----------
-   Título | fileira de cima | Cody (do broto aos pés) | fileira de baixo, com o mesmo respiro entre as peças.
-   A altura do título muda com a largura e com o idioma, então ela é medida; o palco do Cody encolhe (--conn-k) e desce (--conn-sy)
-   para caber no vão. As medidas do Cody dentro do palco (broto -0,365, pés +0,381 da altura do palco, a partir do centro, com
-   a altura do palco lida do próprio palco) foram tiradas do desenho com a pose "stars". */
-const SPROUT = 0.365, FEET = 0.381;
-function useConnectorsLayout() {
-  useEffect(() => {
-    const root = document.documentElement;
-    const names = ['--conn-sy', '--conn-k', '--conn-r1', '--conn-r2', '--conn-tile'];
-    const apply = () => {
-      const sec = document.getElementById('connectors'), head = sec?.querySelector<HTMLElement>('.connectors-head');
-      if (!sec || !head || window.innerWidth < 901) { names.forEach((n) => root.style.removeProperty(n)); return; }
-      const H = window.innerHeight;
-      const tile = Math.min(76, Math.max(48, 0.067 * H));
-      const gap = Math.min(32, Math.max(20, 0.03 * H));
-      const headBottom = head.getBoundingClientRect().bottom - sec.getBoundingClientRect().top;
-      const r1 = headBottom + gap;
-      const sprout = r1 + tile + gap;
-      const r2 = H - Math.max(28, 0.045 * H) - tile;
-      const feet = r2 - gap;
-      const stageEl = document.querySelector<HTMLElement>('.cody-stage');
-      if (!stageEl) return;
-      const hs = stageEl.offsetHeight;
-      const k = Math.min(0.9, Math.max(0.4, (feet - sprout) / ((SPROUT + FEET) * hs)));
-      const spare = feet - sprout - (SPROUT + FEET) * hs * k;               // sobra: o Cody fica no meio do vão
-      const centre = sprout + spare / 2 + SPROUT * hs * k;
-      const sy = centre - (parseFloat(getComputedStyle(stageEl).top) + hs / 2);
-      root.style.setProperty('--conn-sy', `${sy.toFixed(1)}px`);
-      root.style.setProperty('--conn-k', k.toFixed(3));
-      root.style.setProperty('--conn-r1', `${r1.toFixed(1)}px`);
-      root.style.setProperty('--conn-r2', `${r2.toFixed(1)}px`);
-      root.style.setProperty('--conn-tile', `${tile.toFixed(1)}px`);
-    };
-    apply();
-    const ro = new ResizeObserver(apply);
-    const head = document.querySelector('.connectors-head');
-    if (head) ro.observe(head);
-    window.addEventListener('resize', apply);
-    document.fonts?.ready.then(apply);
-    return () => { ro.disconnect(); window.removeEventListener('resize', apply); names.forEach((n) => root.style.removeProperty(n)); };
-  }, []);
-}
 
 /* ---------- a história ---------- */
 
@@ -309,7 +368,6 @@ export default function Story({ c }: { c: Content }) {
     setAtEnd(v > document.documentElement.scrollHeight - window.innerHeight * 1.6);
   });
   const f = c.does.items;
-  useConnectorsLayout();
 
   return (
     <>
@@ -369,15 +427,14 @@ export default function Story({ c }: { c: Content }) {
         <Bars items={c.work.items} />
       </Chapter>
 
-      <Chapter id="connectors" kind="center" pose={{ side: 'center', mood: 'happy', scene: 'stars' }} className="chapter-connectors" onActive={setAppsOn}>
-        <AppField />
-        <div className="connectors-head relative z-[3]">
-          <Eyebrow>{c.connectors.eyebrow}</Eyebrow>
-          <h2 className="text-[clamp(32px,3.6vw,56px)] leading-[1.04] tracking-[-0.035em]"><Words text={c.connectors.title} className="block" /><Words text={c.connectors.punch} className="block text-accent" delay={0.2} /></h2>
-          <Fade delay={0.3}><p className="lead mx-auto mt-4 max-w-[680px] !text-[17px]">{c.connectors.lead}</p></Fade>
-          <Fade delay={0.4}><p className="ask-line"><Mic width={15} height={15} />“{c.connectors.ask}”</p></Fade>
-          <p className="connectors-note">{c.connectors.note}</p>
-        </div>
+      <Chapter id="connectors" pose={{ side: 'right', mood: 'happy', scene: 'stars' }} className="chapter-apps" onActive={setAppsOn} layer={<AppPile on={appsOn} />}>
+        <Eyebrow>{c.connectors.eyebrow}</Eyebrow>
+        <h2 className="mt-5 text-[clamp(32px,3.4vw,52px)] leading-[1.06] tracking-[-0.03em]"><Words text={c.connectors.title} className="block" /><Words text={c.connectors.punch} className="block text-accent" delay={0.2} /></h2>
+        <Fade delay={0.3}><Stack className="lead mt-5" text={c.connectors.lead} /></Fade>
+        <Fade delay={0.4}><p className="ask-line"><Mic width={15} height={15} /><span>“{c.connectors.ask}”</span></p></Fade>
+        {/* no celular não há queda: os apps aparecem em grade, dentro do cartão */}
+        <div className="app-grid" aria-hidden="true">{APPS.map((app) => <AppTile key={app.title} app={app} />)}</div>
+        <p className="connectors-note">{c.connectors.note}</p>
       </Chapter>
 
       <Chapter id="phone" pose={{ side: 'right', mood: 'happy', scene: 'coffee' }}>

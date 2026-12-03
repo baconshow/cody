@@ -40,7 +40,7 @@ export default function Nav({ c }: { c: Content }) {
         </ul>
 
         <div className="flex shrink-0 items-center gap-1">
-          <a className="grid size-10 place-items-center rounded-[10px] text-[14px] text-ink-2 transition-colors duration-500 hover:bg-panel-2 hover:text-ink"
+          <a className="grid size-10 place-items-center rounded-[10px] text-[14px] leading-5 !text-ink-2 transition-colors duration-500 hover:bg-panel-2 hover:!text-ink"
             href={c.nav.other.href} lang={c.nav.other.hreflang} hrefLang={c.nav.other.hreflang} aria-label={c.nav.other.aria}>
             {c.nav.other.label}
           </a>
